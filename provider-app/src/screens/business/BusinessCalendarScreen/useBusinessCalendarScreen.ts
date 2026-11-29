@@ -11,6 +11,7 @@ import {
   useSetDateHourMutation,
 } from '@/redux/api/business/businessApi';
 import { ROUTES, RootStackParamList } from '@/navigation/routes';
+import { defaultHoursFor } from '@/utils/defaultHours';
 
 import {
   BusinessCalendarRouteProp,
@@ -274,7 +275,10 @@ export function useBusinessCalendarScreen() {
       if (weekly) {
         return { isOpen: weekly.isOpen, openTime: weekly.openTime, closeTime: weekly.closeTime };
       }
-      return { isOpen: false, openTime: '09:00', closeTime: '18:00' };
+      // No saved weekly hours yet (new business) → show the defaults the
+      // Hours form pre-fills, instead of marking every day closed.
+      const fallback = defaultHoursFor(dayOfWeek);
+      return { isOpen: fallback.isOpen, openTime: fallback.openTime, closeTime: fallback.closeTime };
     },
     [overrideByKey, business],
   );
@@ -287,7 +291,7 @@ export function useBusinessCalendarScreen() {
       if (!override && business) {
         const dayOfWeek = new Date(`${key}T00:00:00`).getDay();
         const weekly = business.businessHours.find((h) => h.dayOfWeek === dayOfWeek);
-        closedWeekly = !weekly || !weekly.isOpen;
+        closedWeekly = weekly ? !weekly.isOpen : !defaultHoursFor(dayOfWeek).isOpen;
       }
       return {
         count: items.length,
@@ -319,6 +323,10 @@ export function useBusinessCalendarScreen() {
   const selectedCurrency = selectedItems[0]?.currency ?? 'INR';
 
   const goBack = useCallback(() => navigation.goBack(), [navigation]);
+  // True once the business has loaded but never saved weekly hours — the
+  // calendar is then showing defaults, so we nudge the owner to confirm them.
+  const usingDefaultHours = !!business && business.businessHours.length === 0;
+  const goToHours = useCallback(() => navigation.navigate(ROUTES.BUSINESS_HOURS, { businessId }), [navigation, businessId]);
   const viewAll = useCallback(
     () => navigation.navigate(ROUTES.BOOKINGS_ORDERS, { businessId, tab: isStore ? 'orders' : 'bookings' }),
     [navigation, businessId, isStore],
@@ -368,6 +376,8 @@ export function useBusinessCalendarScreen() {
     monthCount,
     goToday,
     goBack,
+    usingDefaultHours,
+    goToHours,
     viewAll,
     openItem,
     dayInfo,

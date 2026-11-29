@@ -419,6 +419,25 @@ export const styles = StyleSheet.create({
     fontSize: ModernType.secondary,
     color: Color.error,
   },
+  defaultHoursBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    marginBottom: ModernSize.gap,
+    borderRadius: ModernRadius.card,
+    backgroundColor: PILL.orange.bg,
+  },
+  defaultHoursText: {
+    flex: 1,
+    fontSize: ModernType.secondary,
+    color: INK,
+  },
+  defaultHoursAction: {
+    fontSize: ModernType.secondary,
+    fontWeight: FontWeight.bold,
+    color: PILL.orange.fg,
+  },
   actionsRow: {
     flexDirection: 'row',
     gap: ModernSize.gap,

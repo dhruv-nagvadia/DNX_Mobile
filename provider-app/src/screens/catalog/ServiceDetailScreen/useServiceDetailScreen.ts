@@ -211,9 +211,9 @@ export function useServiceDetailScreen() {
     const short = [baseText, kmText && `${kmText}/km`].filter(Boolean).join(' + ') || 'No fee';
     let detail = 'No travel fee.';
     if (baseText && kmText) {
-      detail = `Base fee ${baseText} + ${kmText} per km.`;
+      detail = `Visiting charge ${baseText} + ${kmText} per km.`;
     } else if (baseText) {
-      detail = `Base fee ${baseText}.`;
+      detail = `Visiting charge ${baseText}.`;
     } else if (kmText) {
       detail = `${kmText} per km.`;
     }

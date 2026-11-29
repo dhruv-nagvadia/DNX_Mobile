@@ -63,6 +63,8 @@ export default function BusinessCalendarScreen() {
     monthCount,
     goToday,
     goBack,
+    usingDefaultHours,
+    goToHours,
     viewAll,
     openItem,
     dayInfo,
@@ -146,6 +148,24 @@ export default function BusinessCalendarScreen() {
       </View>
 
       <ScrollView style={styles.flex} contentContainerStyle={withBottomInset(styles.content)} showsVerticalScrollIndicator={false}>
+        {/* ── Default-hours notice (new business with no saved hours) ──── */}
+        {usingDefaultHours ? (
+          <View style={styles.defaultHoursBanner}>
+            <Clock size={18} color={PILL.orange.fg} strokeWidth={2.2} />
+            <Text style={styles.defaultHoursText}>
+              Showing default hours (Mon–Sat, 9 AM – 6 PM). Set your business hours so customers see them too.
+            </Text>
+            <TouchableOpacity
+              onPress={goToHours}
+              accessibilityRole="button"
+              accessibilityLabel="Set business hours"
+              hitSlop={8}
+            >
+              <Text style={styles.defaultHoursAction}>Set hours</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+
         {/* ── Month | Week segment ─────────────────────────────────────── */}
         <View style={styles.segment}>
           <TouchableOpacity

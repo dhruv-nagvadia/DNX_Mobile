@@ -217,6 +217,16 @@ export function useBusinessCreateScreen() {
     setPhotos((prev) => prev.filter((_, i) => i !== index));
   }, []);
 
+  /** The first photo is the cover, so making one the cover moves it to the front. */
+  const makeCover = useCallback((index: number) => {
+    setPhotos((prev) => {
+      if (index <= 0 || index >= prev.length) {
+        return prev;
+      }
+      return [prev[index], ...prev.filter((_, i) => i !== index)];
+    });
+  }, []);
+
   // ── Validation / navigation between steps ───────────────────────────────
   const validateStep = useCallback(
     (id: BusinessCreateStepId): BusinessCreateErrors => {
@@ -406,6 +416,7 @@ export function useBusinessCreateScreen() {
     photos,
     addPhotos,
     removePhoto,
+    makeCover,
     created,
     goToBusiness,
     goToCatalog,

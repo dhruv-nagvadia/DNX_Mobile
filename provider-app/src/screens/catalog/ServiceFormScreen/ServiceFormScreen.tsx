@@ -124,7 +124,7 @@ export default function ServiceFormScreen() {
               <View style={kit.row}>
                 <View style={kit.rowItem}>
                   <Field
-                    label="Base travel fee"
+                    label="Visiting charge"
                     optional
                     prefix="₹"
                     keyboardType="decimal-pad"

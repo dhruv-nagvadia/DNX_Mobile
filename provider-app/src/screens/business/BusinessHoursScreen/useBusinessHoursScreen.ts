@@ -9,6 +9,7 @@ import {
 import { BusinessHour, DateHour } from '@/redux/api/business/types';
 import { ROUTES } from '@/navigation/routes';
 import { formatDisplay } from '@/components/TimeField/utils';
+import { defaultHoursFor } from '@/utils/defaultHours';
 
 import {
   BusinessHoursNavigationProp,
@@ -18,8 +19,6 @@ import {
   SHORT_DAY_LABELS,
 } from './types';
 
-const DEFAULT_OPEN = '09:00';
-const DEFAULT_CLOSE = '18:00';
 const MINUTE_MS = 60 * 1000;
 
 function normalize(hours: BusinessHour[] | undefined): BusinessHour[] {
@@ -27,14 +26,7 @@ function normalize(hours: BusinessHour[] | undefined): BusinessHour[] {
     const existing = hours?.find((h) => h.dayOfWeek === dayOfWeek);
     if (existing) {return existing;}
     // Mon(1)-Sat(6) default open; Sun(0) defaults closed — mirrors the web form's defaults.
-    return {
-      dayOfWeek,
-      isOpen: dayOfWeek !== 0,
-      openTime: DEFAULT_OPEN,
-      closeTime: DEFAULT_CLOSE,
-      breakStart: null,
-      breakEnd: null,
-    };
+    return { ...defaultHoursFor(dayOfWeek), breakStart: null, breakEnd: null };
   });
 }
 

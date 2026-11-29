@@ -37,5 +37,19 @@ target 'DNX' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # react-native-razorpay imports <Razorpay/Razorpay-Swift.h> and <RazorpayCore/...>, but
+    # with dynamic frameworks CocoaPods only links RazorpayStandard into the pod. Link the
+    # other two explicitly, otherwise: Undefined symbol _OBJC_CLASS_$__TtC8Razorpay16RazorpayCheckout
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'react-native-razorpay'
+      target.build_configurations.each do |bc|
+        ldflags = bc.build_settings['OTHER_LDFLAGS'] || '$(inherited)'
+        ldflags = ldflags.join(' ') if ldflags.is_a?(Array)
+        unless ldflags.include?('-framework "Razorpay"')
+          bc.build_settings['OTHER_LDFLAGS'] = "#{ldflags} -framework \"Razorpay\" -framework \"RazorpayCore\""
+        end
+      end
+    end
   end
 end

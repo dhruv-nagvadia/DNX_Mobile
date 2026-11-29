@@ -48,6 +48,8 @@ import { Field } from './Field';
 import { BRAND_BLUE, COVER_PILL, SWITCH_TRACK, styles } from './styles';
 
 const DESCRIPTION_MAX_LENGTH = 500;
+/** Translucent dark pill on a non-cover photo — tap to make it the cover. */
+const SET_COVER_PILL = { bg: 'rgba(15, 23, 42, 0.62)', fg: Color.white };
 const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 const TINTS = Object.values(TINT);
 
@@ -157,6 +159,7 @@ export default function BusinessCreateScreen() {
     photos,
     addPhotos,
     removePhoto,
+    makeCover,
     created,
     goToBusiness,
     goToCatalog,
@@ -506,13 +509,28 @@ export default function BusinessCreateScreen() {
                 {photos.map((photo, i) => (
                   <View key={`${photo.uri}-${i}`} style={styles.photoTile}>
                     <Image source={{ uri: photo.uri }} style={styles.photoImage} />
-                    {i === 0 && (
+                    {i === 0 ? (
                       <Pill
                         label="Cover"
                         colors={COVER_PILL}
                         icon={<Star size={12} color={Color.white} fill={Color.white} strokeWidth={2} />}
                         style={styles.coverPill}
                       />
+                    ) : (
+                      <TouchableOpacity
+                        style={styles.coverAction}
+                        onPress={() => makeCover(i)}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Set photo ${i + 1} as cover`}
+                      >
+                        <Pill
+                          label="Set as cover"
+                          colors={SET_COVER_PILL}
+                          icon={<Star size={12} color={Color.white} strokeWidth={2} />}
+                          style={styles.coverPillInner}
+                        />
+                      </TouchableOpacity>
                     )}
                     <TouchableOpacity
                       style={styles.removeBtn}
@@ -533,8 +551,11 @@ export default function BusinessCreateScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Add photos"
                   >
-                    <Plus size={28} color={BRAND_BLUE} strokeWidth={2} />
-                    <Text style={styles.addText}>Add photos</Text>
+                    <View style={styles.addSpacer} pointerEvents="none" />
+                    <View style={styles.addContent} pointerEvents="none">
+                      <Plus size={28} color={BRAND_BLUE} strokeWidth={2} />
+                      <Text style={styles.addText}>Add photos</Text>
+                    </View>
                   </TouchableOpacity>
                 )}
               </View>

@@ -532,6 +532,16 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
+  // Tappable wrapper for the "Set as cover" pill — sits where the Cover pill does.
+  coverAction: {
+    position: 'absolute',
+    top: Spacing.sm + 2,
+    left: Spacing.sm + 2,
+  },
+  coverPillInner: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
   removeBtn: {
     position: 'absolute',
     top: Spacing.sm,
@@ -553,10 +563,30 @@ export const styles = StyleSheet.create({
     borderColor: ADD_BORDER,
     backgroundColor: ADD_BG,
   },
+  // Invisible square the width of the tile: keeps the tile as tall as the photo tiles now that
+  // the centred content below is absolutely positioned (adds no height of its own).
+  addSpacer: {
+    width: '100%',
+    aspectRatio: 1,
+  },
+  // Fills the whole tile and centres the "+" and label both ways.
+  addContent: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xs + 2,
+  },
   addText: {
     fontSize: ModernType.body,
     fontWeight: FontWeight.semibold,
     color: BRAND_BLUE,
+    // Stretch across the tile so the label is centred under the "+" whatever its width.
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
 
   // ── Footer ──────────────────────────────────────────────────────────────
