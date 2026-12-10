@@ -1,5 +1,5 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { Car, FileText, IndianRupee, Wallet } from 'lucide-react-native';
 
 import { PILL } from '@/utils/modernTheme';
@@ -41,7 +41,7 @@ export default function ServiceFormScreen() {
   return (
     <View style={kit.root}>
       <FormHeader title={isNew ? 'Add service' : 'Edit service'} subtitle={businessName} />
-      <KeyboardAvoidingView style={kit.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={kit.flex} behavior="padding">
         <ScrollView
           style={kit.flex}
           contentContainerStyle={kit.content}

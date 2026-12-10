@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ScrollView, ActivityIndicator, Modal, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, Modal, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowRight,
@@ -32,6 +32,7 @@ import {
   formatKm,
 } from './parts';
 import { styles } from './styles';
+import { SkeletonSections } from '@/components/Skeleton';
 
 const MUTED_ICON = '#64748B';
 
@@ -57,7 +58,11 @@ export default function BookingSummaryScreen() {
   const insets = useSafeAreaInsets();
   const {
     provider,
-    service,
+    services,
+    complete,
+    serviceName,
+    subtotalMinor,
+    totalDurationMin,
     isLoading,
     startTime,
     total,
@@ -81,20 +86,18 @@ export default function BookingSummaryScreen() {
     chooseMethod,
   } = useBookingSummary();
 
-  if (isLoading || !provider || !service) {
+  if (isLoading || !provider || services.length === 0 || !complete) {
     return (
       <View style={styles.container}>
         <Header />
-        <View style={styles.center}>
-          <ActivityIndicator color={Color.primary} />
-        </View>
+        <SkeletonSections count={3} />
       </View>
     );
   }
 
   const discount = appliedCoupon?.discountMinor ?? 0;
   const start = new Date(startTime);
-  const end = new Date(start.getTime() + service.durationMin * 60_000);
+  const end = new Date(start.getTime() + totalDurationMin * 60_000);
   const km = travelKm != null ? formatKm(travelKm) : null;
 
   return (
@@ -117,17 +120,26 @@ export default function BookingSummaryScreen() {
               <Text style={styles.link}>Change</Text>
             </TouchableOpacity>
           </View>
-          <View style={styles.apptRow}>
-            <View style={styles.apptIcon}>
-              <CategoryIcon slug={provider.category.slug} size={18} color={INK} />
+          {services.map((svc, i) => (
+            <View key={svc.id} style={[styles.apptRow, i > 0 && styles.apptServiceGap]}>
+              <View style={styles.apptIcon}>
+                <CategoryIcon slug={provider.category.slug} size={18} color={INK} />
+              </View>
+              <View style={styles.apptText}>
+                <Text style={styles.apptTitle} numberOfLines={2}>
+                  {svc.name}
+                </Text>
+                <Text style={styles.apptSub}>
+                  {formatDuration(svc.durationMin)} • {formatMoney(svc.priceMinor, currency)}
+                </Text>
+              </View>
             </View>
-            <View style={styles.apptText}>
-              <Text style={styles.apptTitle} numberOfLines={2}>
-                {service.name}
-              </Text>
-              <Text style={styles.apptSub}>{formatDuration(service.durationMin)}</Text>
-            </View>
-          </View>
+          ))}
+          {services.length > 1 && (
+            <Text style={styles.apptTotalLine}>
+              {services.length} services • {formatDuration(totalDurationMin)} in total
+            </Text>
+          )}
           <View style={[styles.apptRow, styles.apptDivider]}>
             <View style={styles.apptIcon}>
               <CalendarDays size={20} color={INK} strokeWidth={1.8} />
@@ -196,18 +208,28 @@ export default function BookingSummaryScreen() {
         {/* ── Offers ───────────────────────────────────────────────────── */}
         <OffersStrip
           providerId={provider.id}
-          serviceId={service.id}
-          subtotalMinor={service.priceMinor}
+          services={services}
+          subtotalMinor={subtotalMinor}
           currency={currency}
         />
 
         {/* ── Bill details ─────────────────────────────────────────────── */}
         <View style={[styles.card, styles.billCard]}>
           <Text style={styles.cardTitle}>Bill details</Text>
-          <View style={styles.billLine}>
-            <Text style={styles.billLabel}>Service price</Text>
-            <Text style={styles.billValue}>{formatMoney(service.priceMinor, currency)}</Text>
-          </View>
+          {services.map((svc) => (
+            <View key={svc.id} style={styles.billLine}>
+              <Text style={styles.billLabel} numberOfLines={1}>
+                {services.length > 1 ? svc.name : 'Service price'}
+              </Text>
+              <Text style={styles.billValue}>{formatMoney(svc.priceMinor, currency)}</Text>
+            </View>
+          ))}
+          {services.length > 1 && (
+            <View style={styles.billLine}>
+              <Text style={styles.billLabel}>Subtotal</Text>
+              <Text style={styles.billValue}>{formatMoney(subtotalMinor, currency)}</Text>
+            </View>
+          )}
           {travelFeeMinor > 0 && (
             <View style={styles.billLine}>
               <Text style={styles.billLabel}>Travel fee{km != null ? ` (${km} km)` : ''}</Text>
@@ -268,7 +290,7 @@ export default function BookingSummaryScreen() {
         total={total}
         currency={currency}
         depositPercent={depositPercent}
-        serviceName={service.name}
+        serviceName={serviceName}
         context="visit"
         onSelect={chooseMethod}
         onClose={closePayment}

@@ -291,6 +291,47 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.3,
     color: INK,
   },
+  sectionHeadRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+  },
+  sectionTitleInRow: {
+    flexShrink: 1,
+  },
+  sectionLinkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  sectionLink: {
+    fontSize: 14,
+    fontWeight: FontWeight.semibold,
+    color: BLUE,
+  },
+  serviceHint: {
+    marginTop: -4,
+    marginBottom: 10,
+    fontSize: 13,
+    color: MUTED,
+  },
+  viewAllBtn: {
+    marginTop: 10,
+    height: 46,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#BFD3FA',
+    backgroundColor: '#F3F7FF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  viewAllText: {
+    fontSize: 14.5,
+    fontWeight: FontWeight.semibold,
+    color: BLUE,
+  },
   card: {
     marginTop: 16,
     padding: 16,
@@ -582,7 +623,9 @@ export const styles = StyleSheet.create({
     gap: 6,
   },
   hoursDay: {
-    width: 30,
+    // Wide enough for "Wed" (and its bold "today" state) so the day never wraps onto a second line.
+    minWidth: 38,
+    flexShrink: 0,
     fontSize: 12.5,
     color: META,
   },

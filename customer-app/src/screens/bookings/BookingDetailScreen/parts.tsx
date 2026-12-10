@@ -401,12 +401,24 @@ export function PaymentCard({ booking, canPay, paying, onPay }: PaymentCardProps
     <View style={styles.card}>
       <Text style={styles.cardTitle}>Payment</Text>
 
-      <View style={styles.payRow}>
-        <Text style={styles.payLabel}>Service price</Text>
-        <Text style={styles.payValue}>
-          {servicePrice == null ? '—' : money(servicePrice, cur)}
-        </Text>
-      </View>
+      {booking.items && booking.items.length > 1 ? (
+        // A multi-service booking: one line per service, as priced when it was placed.
+        booking.items.map((item) => (
+          <View key={item.id} style={styles.payRow}>
+            <Text style={[styles.payLabel, styles.payItemLabel]} numberOfLines={1}>
+              {item.name}
+            </Text>
+            <Text style={styles.payValue}>{money(item.priceMinor, cur)}</Text>
+          </View>
+        ))
+      ) : (
+        <View style={styles.payRow}>
+          <Text style={styles.payLabel}>Service price</Text>
+          <Text style={styles.payValue}>
+            {servicePrice == null ? '—' : money(servicePrice, cur)}
+          </Text>
+        </View>
+      )}
       {discount > 0 && (
         <View style={styles.payRow}>
           <View style={styles.payLabelWrap}>

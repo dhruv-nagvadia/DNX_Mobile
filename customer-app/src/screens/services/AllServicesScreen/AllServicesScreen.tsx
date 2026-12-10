@@ -10,6 +10,7 @@ import { styles } from '@/screens/provider/AllBusinessesScreen/styles';
 import { useBottomInsetStyle } from '@/hooks/useBottomInsetStyle';
 
 import { useAllServicesScreen } from './useAllServicesScreen';
+import { SkeletonList } from '@/components/Skeleton';
 
 /** Full list behind Home's "Popular services to book" → View all. */
 export default function AllServicesScreen() {
@@ -35,9 +36,7 @@ export default function AllServicesScreen() {
       <ScreenHeader title="Popular services" subtitle={subtitle} />
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        <SkeletonList count={5} />
       ) : (
         <FlatList
           data={items}

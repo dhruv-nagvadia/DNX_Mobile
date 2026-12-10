@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { CircleCheck, MapPin, Pencil, Plus, Trash2 } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -12,6 +12,7 @@ import { useBottomInsetStyle } from '@/hooks/useBottomInsetStyle';
 import { useAddressesScreen } from './useAddressesScreen';
 import { addressKind, KIND_ICON, KIND_TONE } from './addressLabel';
 import { styles } from './styles';
+import { SkeletonRows } from '@/components/Skeleton';
 
 /** Profile → Addresses — manage saved addresses used for on-location bookings. */
 export default function AddressesScreen() {
@@ -103,9 +104,7 @@ export default function AddressesScreen() {
       <ScreenHeader title="Saved addresses" subtitle={subtitle} />
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        <SkeletonRows count={3} />
       ) : addresses.length === 0 ? (
         <View style={styles.center}>
           <View style={styles.emptyIcon}>

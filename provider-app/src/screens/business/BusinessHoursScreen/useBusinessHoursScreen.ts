@@ -193,7 +193,14 @@ export function useBusinessHoursScreen() {
     [days, hasBreak, breakStart, breakEnd],
   );
 
-  const dirty = useMemo(() => JSON.stringify(payload) !== baseline, [payload, baseline]);
+  // Nothing open has ever been saved: the screen shows suggested defaults, which must be
+  // saveable as they are (otherwise "no changes" leaves Save disabled and the owner can
+  // never set them for the first time).
+  const hoursStored = (business?.businessHours ?? []).some((h) => h.isOpen);
+  const dirty = useMemo(
+    () => !hoursStored || JSON.stringify(payload) !== baseline,
+    [hoursStored, payload, baseline],
+  );
 
   // ── Summary tiles ────────────────────────────────────────────────────────
   const openDaysCount = useMemo(() => days.filter((d) => d.isOpen).length, [days]);
@@ -276,6 +283,7 @@ export function useBusinessHoursScreen() {
     weeklyMinutes,
     openNow,
     dirty,
+    hoursStored,
     error,
     save,
     goBack,

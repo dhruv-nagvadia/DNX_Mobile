@@ -30,6 +30,7 @@ import {
   YourReviewCard,
 } from './parts';
 import { styles } from './styles';
+import { SkeletonSections } from '@/components/Skeleton';
 
 const RED = '#DC2626';
 
@@ -65,13 +66,13 @@ export default function BookingDetailScreen() {
     return (
       <View style={styles.container}>
         <ScreenHeader title="Booking details" />
-        <View style={styles.center}>
-          {isLoading ? (
-            <ActivityIndicator color={Color.primary} />
-          ) : (
+        {isLoading ? (
+          <SkeletonSections count={4} />
+        ) : (
+          <View style={styles.center}>
             <Text style={styles.notFound}>This booking is no longer available.</Text>
-          )}
-        </View>
+          </View>
+        )}
       </View>
     );
   }

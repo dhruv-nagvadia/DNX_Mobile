@@ -10,6 +10,7 @@ import { setTokenCache } from '@/api/apiConfigs';
 import { StorageKeys } from '@/utils/Constants';
 import { ROUTES } from '@/navigation/routes';
 import DEBUG_LOGGER, { ERROR } from '@/utils/DebugLogger';
+import { apiErrorMessage } from '@/utils/apiError';
 import { lookupByPincode } from '@/utils/locationApi';
 
 import { RegisterErrors, RegisterForm, RegisterScreenNavigationProp } from './types';
@@ -133,8 +134,12 @@ export function useRegisterScreen() {
         // One person can be both a customer and a provider, so an existing
         // email means "sign in", never "register again with another address".
         setAccountExists(true);
+        // The backend says which detail is taken; only the phone case needs its own wording.
+        const phoneTaken = /phone/i.test(apiErrorMessage(err, ''));
         setServerError(
-          'You already have a DNX account with this email. The same account works here and on DNX for Business.',
+          phoneTaken
+            ? 'An account with this phone number already exists. Sign in instead, or use a different number.'
+            : 'You already have a DNX account with this email. The same account works here and on DNX for Business.',
         );
         return;
       }

@@ -5,9 +5,12 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setLocation } from '@/redux/slices/locationSlice';
 import { CustomerLocation, getStoredLocation, saveLocation } from '@/utils/location';
 import { refreshGpsLocation, resolveGpsLocation } from '@/utils/locationApi';
+import { whenPushPermissionSettled } from '@/utils/push';
 
 // Coming back from the background re-checks GPS at most this often.
 const FOREGROUND_REFRESH_MIN_INTERVAL_MS = 2 * 60 * 1000;
+// Breather between the notification prompt closing and the location prompt opening.
+const PROMPT_GAP_MS = 500;
 
 function sameLocation(a: CustomerLocation | null, b: CustomerLocation | null): boolean {
   return (
@@ -25,14 +28,17 @@ function sameLocation(a: CustomerLocation | null, b: CustomerLocation | null): b
  * Keeps the customer's search location current. Renders nothing; mounted once
  * under Redux.
  *
+ * • Everything below starts only once the customer is signed in — the location
+ *   permission prompt never shows on the login/register screens.
  * • App opens (a fresh launch): the saved location is shown straight away, then
  *   the customer's CURRENT GPS position is read and — if they are somewhere else —
  *   replaces it (header + every nearby section follow). This applies even over a
  *   city/PIN they picked on an earlier visit: every reopen starts from where they are.
  * • App returns from the background: a GPS-based location is re-checked (at most
  *   every couple of minutes); a location they picked by hand is left alone.
- * • Nothing saved yet: asks for location permission and reads GPS once. If that is
- *   denied or fails, falls back to the postal code/city/state from signup.
+ * • Nothing saved yet (first launch): once the notification permission prompt has
+ *   been answered, asks for location permission and, once granted, reads GPS automatically — no tap needed. If that is denied or fails,
+ *   falls back to the postal code/city/state from signup.
  *
  * Refreshing never prompts for permission, and keeps the saved location whenever GPS
  * can't be read.
@@ -40,9 +46,12 @@ function sameLocation(a: CustomerLocation | null, b: CustomerLocation | null): b
 export function LocationSync(): null {
   const dispatch = useAppDispatch();
   const currentUser = useAppSelector((s) => s.user.currentUser);
+  const isLoggedIn = useAppSelector((s) => s.user.isLoggedIn);
   const location = useAppSelector((s) => s.location.current);
   const locationRef = useRef<CustomerLocation | null>(location);
   locationRef.current = location;
+  const isLoggedInRef = useRef(isLoggedIn);
+  isLoggedInRef.current = isLoggedIn;
   const lastRefreshRef = useRef(0);
   const launchRefreshDoneRef = useRef(false);
 
@@ -78,14 +87,51 @@ export function LocationSync(): null {
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       const current = locationRef.current;
-      if (state === 'active' && current) {
+      if (state === 'active' && current && isLoggedInRef.current) {
         refreshFromGps(current, { launch: false });
       }
     });
     return () => sub.remove();
   }, [refreshFromGps]);
 
+  const currentUserRef = useRef(currentUser);
+  currentUserRef.current = currentUser;
+  // The first-run GPS attempt has finished (so a missing location means it failed).
+  const gpsAttemptDoneRef = useRef(false);
+
+  /** Postal code/city/state from signup — used only when GPS can't provide a location. */
+  const applyProfileFallback = useCallback(() => {
+    const user = currentUserRef.current;
+    if (locationRef.current || !user) {
+      return;
+    }
+    if (user.postalCode || user.city || user.state) {
+      const label =
+        [user.city, user.state].filter(Boolean).join(', ') || user.postalCode || 'Your area';
+      dispatch(
+        setLocation({
+          mode: 'profile',
+          label,
+          postalCode: user.postalCode ?? undefined,
+          city: user.city ?? undefined,
+          state: user.state ?? undefined,
+        }),
+      );
+    }
+  }, [dispatch]);
+
+  // Runs once per sign-in (app launch while signed in, or right after login). It must not depend on the signed-in user: that loads
+  // while the permission dialog / GPS fix is still pending, and re-running this
+  // would throw the first attempt's result away and fire a second, competing
+  // permission request.
   useEffect(() => {
+    // Nothing happens before sign-in — the permission prompt must not appear on
+    // the login screens. Each new sign-in starts a fresh run.
+    if (!isLoggedIn) {
+      launchRefreshDoneRef.current = false;
+      gpsAttemptDoneRef.current = false;
+      return;
+    }
     let active = true;
 
     (async () => {
@@ -95,56 +141,56 @@ export function LocationSync(): null {
       }
 
       if (stored) {
-        // Only seed Redux if nothing is set yet — this effect also re-runs when the
-        // user finishes loading, and must not put the old saved location back over a
-        // fresher GPS one that arrived in the meantime.
         if (!locationRef.current) {
           dispatch(setLocation(stored));
         }
-        // Fresh launch: look at where the customer is NOW (once per launch).
-        if (!launchRefreshDoneRef.current) {
-          launchRefreshDoneRef.current = true;
-          refreshFromGps(stored, { launch: true });
-        }
+        // Fresh launch: look at where the customer is NOW.
+        launchRefreshDoneRef.current = true;
+        gpsAttemptDoneRef.current = true;
+        refreshFromGps(stored, { launch: true });
         return;
       }
 
-      // First run (or the customer cleared their location) — ask once.
+      // First run (or the customer cleared their location) — ask for permission
+      // and read GPS straight away, no tap needed. The notification permission
+      // prompt comes first: the OS shows one dialog at a time and would auto-deny
+      // a second request made while it is open.
+      await whenPushPermissionSettled();
+      await new Promise<void>((resolve) => setTimeout(resolve, PROMPT_GAP_MS));
+      if (!active) {
+        return;
+      }
       const gps = await resolveGpsLocation();
+      gpsAttemptDoneRef.current = true;
       if (!active) {
         return;
       }
       if (gps) {
-        dispatch(setLocation(gps));
-        await saveLocation(gps);
+        // Don't override a location the customer picked by hand while we waited.
+        if (!locationRef.current || locationRef.current.mode === 'profile') {
+          dispatch(setLocation(gps));
+          await saveLocation(gps);
+        }
         launchRefreshDoneRef.current = true;
         return;
       }
 
-      // Permission denied or GPS/geocoding failed — fall back to the
-      // location captured at signup. Not persisted, so GPS is retried
-      // (and can take over) the next time the app opens.
-      if (currentUser?.postalCode || currentUser?.city || currentUser?.state) {
-        const label =
-          [currentUser.city, currentUser.state].filter(Boolean).join(', ') ||
-          currentUser.postalCode ||
-          'Your area';
-        dispatch(
-          setLocation({
-            mode: 'profile',
-            label,
-            postalCode: currentUser.postalCode ?? undefined,
-            city: currentUser.city ?? undefined,
-            state: currentUser.state ?? undefined,
-          }),
-        );
-      }
+      // Permission denied or GPS/geocoding failed. Not persisted, so GPS is
+      // retried (and can take over) the next time the app opens.
+      applyProfileFallback();
     })();
 
     return () => {
       active = false;
     };
-  }, [dispatch, currentUser, refreshFromGps]);
+  }, [isLoggedIn, dispatch, refreshFromGps, applyProfileFallback]);
+
+  // Signed in (or profile loaded) after GPS already failed → use the signup location.
+  useEffect(() => {
+    if (gpsAttemptDoneRef.current && !locationRef.current) {
+      applyProfileFallback();
+    }
+  }, [currentUser, applyProfileFallback]);
 
   return null;
 }

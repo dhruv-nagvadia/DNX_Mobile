@@ -19,6 +19,7 @@ import { openRazorpayCheckout } from '@/utils/razorpayCheckout';
 import { ROUTES } from '@/navigation/routes';
 
 import { BookingDetailNavigationProp, BookingDetailRouteProp } from './types';
+import { bookingServiceIds } from '@/utils/bookingServices';
 
 /** Short reference shown for a booking — there's no booking number, so the id's tail. */
 export function bookingRef(id: string): string {
@@ -136,7 +137,7 @@ export function useBookingDetail() {
       providerId: booking.provider.id,
       name: booking.provider.businessName,
       rescheduleBookingId: booking.id,
-      rescheduleServiceId: booking.service.id,
+      rescheduleServiceIds: bookingServiceIds(booking),
     });
   }, [booking, navigation]);
 
@@ -193,7 +194,7 @@ export function useBookingDetail() {
     navigation.navigate(ROUTES.PROVIDER_DETAILS, {
       providerId: booking.provider.id,
       name: booking.provider.businessName,
-      rescheduleServiceId: booking.service.id,
+      rescheduleServiceIds: bookingServiceIds(booking),
     });
   }, [booking, navigation]);
 

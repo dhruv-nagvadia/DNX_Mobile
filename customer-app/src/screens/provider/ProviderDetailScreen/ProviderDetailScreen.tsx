@@ -10,9 +10,10 @@ import {
 } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronDown, ChevronUp, Users } from 'lucide-react-native';
+import { ChevronDown, ChevronRight, ChevronUp, Users } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { ServiceOptionRow, formatPrice } from '@/components/ServiceOptionRow';
 import { useAppSelector } from '@/redux/hooks';
 import { useGetProviderByIdQuery } from '@/redux/api/provider/providerApi';
 import { LINK, PAGE_BG } from '@/utils/modernTheme';
@@ -29,23 +30,10 @@ import {
   TopCard,
 } from './parts';
 import { styles } from './styles';
+import { SkeletonDetail } from '@/components/Skeleton';
 
 /** Slots shown per period before "Show more". */
 const SLOTS_PREVIEW = 10;
-
-function formatPrice(minor: number, currency: string): string {
-  const amount = (minor / 100).toLocaleString('en-IN');
-  return currency === 'INR' ? `₹${amount}` : `${amount} ${currency}`;
-}
-
-function formatDuration(min: number): string {
-  if (min < 60) {
-    return `${min} min`;
-  }
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return m ? `${h} hr ${m} min` : `${h} hr`;
-}
 
 function timeLabel(d: Date): string {
   return d
@@ -73,9 +61,7 @@ export default function ProviderDetailScreen() {
     return (
       <View style={styles.container}>
         <ScreenHeader title={params.name ?? 'Business'} />
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        <SkeletonDetail />
       </View>
     );
   }
@@ -101,9 +87,13 @@ function ServiceDetail() {
     onViewAllReviews,
     openGallery,
     services,
-    selectedService,
-    selectedServiceId,
-    selectService,
+    visibleServices,
+    hasMoreServices,
+    selectedServices,
+    selectedServiceIds,
+    toggleService,
+    onViewAllServices,
+    totalPriceMinor,
     days,
     dayIndex,
     selectDay,
@@ -133,9 +123,7 @@ function ServiceDetail() {
     return (
       <View style={styles.container}>
         <ScreenHeader title={headerTitle} />
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        <SkeletonDetail />
       </View>
     );
   }
@@ -149,15 +137,16 @@ function ServiceDetail() {
   ]
     .filter(Boolean)
     .join(' • ');
-  const selectedTime = selectedSlot ? new Date(selectedSlot) : null;
-  const priceText = selectedService
-    ? formatPrice(selectedService.priceMinor, selectedService.currency)
-    : null;
-  const barHint = !selectedServiceId
-    ? 'Select a service'
-    : !selectedSlot
-      ? 'Pick a time slot'
-      : null;
+  const primary = selectedServices[0] ?? null;
+  const currency = primary?.currency ?? 'INR';
+  const priceText = primary ? formatPrice(totalPriceMinor, currency) : null;
+  const barHint =
+    selectedServices.length === 0 ? 'Select a service' : !selectedSlot ? 'Pick a time slot' : null;
+  const selectedLabel = primary
+    ? selectedServices.length > 1
+      ? `${primary.name} + ${selectedServices.length - 1} more`
+      : primary.name
+    : '';
   // The code is redeemed on the booking summary; tell the customer how.
   const onApplyOffer = () =>
     offer &&
@@ -165,7 +154,6 @@ function ServiceDetail() {
       `Code ${offer.code}`,
       'Pick a service and a time, then tap Book now — you can apply this code on the next screen.',
     );
-  const visibleServices = isReschedule ? (selectedService ? [selectedService] : []) : services;
 
   return (
     <View style={styles.container}>
@@ -196,53 +184,58 @@ function ServiceDetail() {
           {!isReschedule && !!offer && <OfferCard offer={offer} onApply={onApplyOffer} />}
 
           {/* ── Services ────────────────────────────────────────────────── */}
-          <Text style={styles.sectionTitle}>
-            {isReschedule ? 'Rescheduling' : 'Select a service'}
-          </Text>
+          <View style={styles.sectionHeadRow}>
+            <Text style={[styles.sectionTitle, styles.sectionTitleInRow]}>
+              {isReschedule ? 'Rescheduling' : hasMoreServices ? 'Popular services' : 'Select services'}
+            </Text>
+            {hasMoreServices && (
+              <TouchableOpacity
+                onPress={onViewAllServices}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityRole="link"
+                accessibilityLabel={`View all ${services.length} services`}
+                style={styles.sectionLinkRow}
+              >
+                <Text style={styles.sectionLink}>View all</Text>
+                <ChevronRight size={16} color="#1D4ED8" strokeWidth={2.4} />
+              </TouchableOpacity>
+            )}
+          </View>
+          {!isReschedule && services.length > 1 && (
+            <Text style={styles.serviceHint}>You can pick more than one service.</Text>
+          )}
           {visibleServices.length === 0 ? (
             <Text style={styles.muted}>No services listed yet.</Text>
           ) : (
             <View style={styles.serviceCard}>
-              {visibleServices.map((s, i) => {
-                const active = s.id === selectedServiceId;
-                const partial = depositPercent > 0 && s.partialPayEnabled !== false;
-                return (
-                  <TouchableOpacity
-                    key={s.id}
-                    style={[
-                      styles.serviceRow,
-                      i > 0 && !active && styles.serviceRowDivider,
-                      active && styles.serviceRowActive,
-                    ]}
-                    activeOpacity={0.85}
-                    disabled={isReschedule}
-                    onPress={() => selectService(s.id)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: active }}
-                  >
-                    <View style={styles.serviceInfo}>
-                      <Text style={styles.serviceName}>{s.name}</Text>
-                      <Text style={styles.serviceMeta}>{formatDuration(s.durationMin)}</Text>
-                    </View>
-                    <View style={styles.servicePriceCol}>
-                      <Text style={styles.servicePrice}>
-                        {formatPrice(s.priceMinor, s.currency)}
-                      </Text>
-                      {active && partial && (
-                        <View style={styles.payPill}>
-                          <Text style={styles.payPillText}>Pay {depositPercent}% now</Text>
-                        </View>
-                      )}
-                    </View>
-                    {!isReschedule && (
-                      <View style={[styles.radio, active && styles.radioActive]}>
-                        {active && <View style={styles.radioDot} />}
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
+              {visibleServices.map((s, i) => (
+                <ServiceOptionRow
+                  key={s.id}
+                  name={s.name}
+                  durationMin={s.durationMin}
+                  priceMinor={s.priceMinor}
+                  currency={s.currency}
+                  selected={selectedServiceIds.includes(s.id)}
+                  divider={i > 0}
+                  popular={!isReschedule && (s.bookedCount ?? 0) > 0 && i < 3}
+                  depositPercent={depositPercent > 0 && s.partialPayEnabled !== false ? depositPercent : 0}
+                  readOnly={isReschedule}
+                  onPress={() => toggleService(s.id)}
+                />
+              ))}
             </View>
+          )}
+
+          {hasMoreServices && (
+            <TouchableOpacity
+              style={styles.viewAllBtn}
+              onPress={onViewAllServices}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+            >
+              <Text style={styles.viewAllText}>View all {services.length} services</Text>
+              <ChevronRight size={18} color={LINK} strokeWidth={2.2} />
+            </TouchableOpacity>
           )}
 
           {/* ── Date ────────────────────────────────────────────────────── */}
@@ -301,8 +294,8 @@ function ServiceDetail() {
             <Text style={styles.muted}>
               {!dayOpen
                 ? 'Closed on this day — try another date.'
-                : selectedServiceId
-                  ? 'No open times for this service — try another day.'
+                : selectedServices.length > 0
+                  ? 'No open times for this selection — try another day.'
                   : 'Fully booked on this day — try another date.'}
             </Text>
           ) : (
@@ -394,13 +387,10 @@ function ServiceDetail() {
           ) : (
             <>
               <Text style={styles.bookService} numberOfLines={1}>
-                {selectedService?.name}
+                {selectedLabel}
               </Text>
               <Text style={styles.bookSummary} numberOfLines={1}>
-                {priceText} •{' '}
-                {selectedTime
-                  ? `${weekday(selectedTime)} ${selectedTime.getDate()}, ${timeLabel(selectedTime)}`
-                  : ''}
+                {priceText}
               </Text>
             </>
           )}

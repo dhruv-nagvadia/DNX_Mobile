@@ -34,7 +34,9 @@ const OUTCOME_COPY: Record<RootStackParamList[typeof ROUTES.BOOKING_SUCCESS]['ou
  */
 export default function BookingSuccessScreen() {
   // Loosely typed so navigating to a nested tab screen (Bookings/Home) type-checks.
-  const navigation = useNavigation<{ replace: (r: string, p?: object) => void }>();
+  const navigation = useNavigation<{
+    reset: (state: { index: number; routes: { name: string; params?: object }[] }) => void;
+  }>();
   const { params } = useRoute<RouteProp<RootStackParamList, typeof ROUTES.BOOKING_SUCCESS>>();
   const {
     bookingId,
@@ -89,17 +91,28 @@ export default function BookingSuccessScreen() {
         ? `Your appointment with ${providerName} is booked, but the payment didn't go through.`
         : `Your appointment with ${providerName} is booked and confirmed.`;
 
-  const goToBooking = () => navigation.replace(ROUTES.BOOKING_DETAILS, { bookingId });
-  const goHome = () => navigation.replace(ROUTES.TABS, { screen: ROUTES.HOME });
+  // Reset (not replace) so nothing from the booking flow — business page, Review &
+  // pay — is left underneath for Back to wander into.
+  const goToBooking = () =>
+    navigation.reset({
+      index: 1,
+      routes: [
+        { name: ROUTES.TABS, params: { screen: ROUTES.HOME } },
+        { name: ROUTES.BOOKING_DETAILS, params: { bookingId } },
+      ],
+    });
+  const goHome = () =>
+    navigation.reset({ index: 0, routes: [{ name: ROUTES.TABS, params: { screen: ROUTES.HOME } }] });
 
   // Hardware/gesture back from here should exit to Home, not pop back into
   // the now-stale booking summary screen that led up to this success state.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      navigation.replace(ROUTES.TABS, { screen: ROUTES.HOME });
+      goHome();
       return true;
     });
     return () => sub.remove();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigation]);
 
   return (

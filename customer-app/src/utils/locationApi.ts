@@ -121,16 +121,13 @@ export async function requestLocationPermission(): Promise<boolean> {
     return true;
   }
   try {
-    const granted = await PermissionsAndroid.request(
+    // Android 12+ lets people share only an approximate location, which grants
+    // COARSE but not FINE — that is still enough here, so accept either.
+    const result = await PermissionsAndroid.requestMultiple([
       PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-      {
-        title: 'Location permission',
-        message: 'DNX uses your location to show nearby businesses and sort by distance.',
-        buttonPositive: 'Allow',
-        buttonNegative: 'Not now',
-      },
-    );
-    return granted === PermissionsAndroid.RESULTS.GRANTED;
+      PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+    ]);
+    return Object.values(result).some((r) => r === PermissionsAndroid.RESULTS.GRANTED);
   } catch {
     return false;
   }

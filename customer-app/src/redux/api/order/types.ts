@@ -83,6 +83,8 @@ export interface ValidateCouponRequest {
   subtotalMinor: number;
   // Send when booking, so a SERVICE-scoped coupon can be checked against it.
   serviceId?: string;
+  // Every service in a booking with its price — a SERVICE-scoped code discounts just its line.
+  services?: { serviceId: string; lineTotalMinor: number }[];
   // Send when ordering, so a PRODUCT-scoped coupon discounts just that line.
   items?: { productId: string; lineTotalMinor: number }[];
 }

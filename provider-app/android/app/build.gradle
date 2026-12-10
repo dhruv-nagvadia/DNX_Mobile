@@ -30,6 +30,8 @@ react {
     //   skip the bundling of the JS bundle and the assets. Default is "debug", "debugOptimized".
     //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
     // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
+    //   We use env flavors (dev / staging / production), so every *Debug variant is listed here.
+    debuggableVariants = ["devDebug", "devDebugOptimized", "stagingDebug", "stagingDebugOptimized", "productionDebug", "productionDebugOptimized"]
 
     /* Bundling */
     //   A list containing the node command and its flags. Default is just 'node'.
@@ -125,6 +127,27 @@ android {
         // the React Native Gradle plugin forces its `usesCleartextTraffic` placeholder to
         // false for release builds.
         manifestPlaceholders = [dnxUsesCleartextTraffic: allowCleartext.toString()]
+    }
+    /**
+     * One flavor per environment, so every env gets its own output folder:
+     *   apk/dev/<debug|release>/app-dev-<debug|release>.apk
+     *   apk/staging/<debug|release>/app-staging-<debug|release>.apk
+     *   apk/production/<debug|release>/app-production-<debug|release>.apk
+     *   bundle/<env>Release/app-<env>-release.aab
+     * Same applicationId for all flavors on purpose (Firebase google-services.json matches one
+     * package name). The API/env values still come from APP_ENV (see the npm scripts).
+     */
+    flavorDimensions "env"
+    productFlavors {
+        dev {
+            dimension "env"
+        }
+        staging {
+            dimension "env"
+        }
+        production {
+            dimension "env"
+        }
     }
     signingConfigs {
         debug {

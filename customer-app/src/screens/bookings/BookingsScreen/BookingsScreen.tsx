@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   StatusBar,
   Text,
@@ -24,6 +23,8 @@ import type { OrderStatus } from '@/redux/api/order/types';
 import { BookingRow, NextUpCard, OrderRow, ReadyCard, orderRef } from './Cards';
 import { useBookingsScreen } from './useBookingsScreen';
 import { styles } from './styles';
+import { SkeletonRows } from '@/components/Skeleton';
+import { bookingServiceIds } from '@/utils/bookingServices';
 
 type Tab = 'bookings' | 'orders';
 type Filter = 'upcoming' | 'completed' | 'cancelled';
@@ -104,7 +105,7 @@ export default function BookingsScreen() {
       providerId: b.provider.id,
       name: b.provider.businessName,
       rescheduleBookingId: b.id,
-      rescheduleServiceId: b.service.id,
+      rescheduleServiceIds: bookingServiceIds(b),
     });
   // Same "Reorder" as Order details: refills the cart at today's prices.
   const reorder = (o: Order) => reorderOrder(o);
@@ -295,9 +296,7 @@ export default function BookingsScreen() {
       </View>
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color="#1D4ED8" />
-        </View>
+        <SkeletonRows count={4} />
       ) : !content ? (
         <View style={styles.center}>
           {tab === 'bookings' ? (

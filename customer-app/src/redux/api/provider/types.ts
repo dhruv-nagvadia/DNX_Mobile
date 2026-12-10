@@ -22,6 +22,8 @@ export interface Service {
   // partialPayEnabled AND this service's. Missing/undefined is treated as
   // available.
   partialPayEnabled?: boolean;
+  // How many bookings this service has been in — services arrive most-booked first.
+  bookedCount?: number;
 }
 
 export type BusinessType = 'SERVICE' | 'STORE';

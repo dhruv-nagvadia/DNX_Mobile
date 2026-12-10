@@ -1,5 +1,5 @@
 import React from 'react';
-import { StatusBar, View } from 'react-native';
+import { StatusBar } from 'react-native';
 import { Provider } from 'react-redux';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -7,15 +7,19 @@ import store from '@/redux/store';
 import { ConfirmProvider } from '@/components/ConfirmDialog';
 import RootNavigator from '@/navigation/RootNavigator';
 import { useSessionBootstrap } from '@/hooks/useSessionBootstrap';
-import { Color } from '@/utils/Theme';
+import { AppSplash } from '@/components/AppSplash';
 
-/** Restores the session before rendering, so a reload doesn't flash the login screen. */
+/**
+ * Shows the branded splash while the session is restored, then fades into the
+ * app — so a reload never flashes the onboarding/login screen first.
+ */
 function AppContent() {
   const ready = useSessionBootstrap();
-  if (!ready) {
-    return <View style={{ flex: 1, backgroundColor: Color.ink }} />;
-  }
-  return <RootNavigator />;
+  return (
+    <AppSplash ready={ready}>
+      <RootNavigator />
+    </AppSplash>
+  );
 }
 
 export default function App() {

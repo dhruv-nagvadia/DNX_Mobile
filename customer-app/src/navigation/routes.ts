@@ -20,6 +20,7 @@ export const ROUTES = {
   ALL_SERVICES: 'AllServicesScreen',
   PROVIDER_LIST: 'ProviderListScreen',
   PROVIDER_DETAILS: 'ProviderDetailsScreen',
+  SELECT_SERVICES: 'SelectServicesScreen',
   BOOKING_SUMMARY: 'BookingSummaryScreen',
   BOOKING_PROCESSING: 'BookingProcessingScreen',
   BOOKING_SUCCESS: 'BookingSuccessScreen',
@@ -87,13 +88,22 @@ export type RootStackParamList = {
     name?: string;
     // When set, the screen reschedules this booking instead of creating a new one.
     rescheduleBookingId?: string;
+    // Services to pre-select (a fresh booking) or that the rescheduled booking
+    // already has (fixed). `rescheduleServiceId` is the older single-id form.
     rescheduleServiceId?: string;
+    rescheduleServiceIds?: string[];
+    // Set by the "all services" picker when it hands the choice back.
+    pickedServiceIds?: string[];
   };
-  [ROUTES.BOOKING_SUMMARY]: { providerId: string; serviceId: string; startTime: string };
+  // Every service of a business, to tick any number of them — hands the choice
+  // back to the business page (`pickedServiceIds`) and returns there.
+  [ROUTES.SELECT_SERVICES]: { providerId: string; name?: string; selectedIds: string[] };
+  [ROUTES.BOOKING_SUMMARY]: { providerId: string; serviceIds: string[]; startTime: string };
   [ROUTES.BOOKING_PROCESSING]: {
     providerId: string;
     providerName: string;
-    serviceId: string;
+    serviceIds: string[];
+    // "Haircut + Beard" — what the success screen shows.
     serviceName: string;
     startTime: string;
     method: 'ONLINE' | 'CASH' | 'PARTIAL';
@@ -119,8 +129,9 @@ export type RootStackParamList = {
     providerId: string;
     subtotalMinor: number;
     currency: string;
-    // The service being booked — needed for SERVICE-scoped coupons.
+    // The service(s) being booked — needed for SERVICE-scoped coupons.
     serviceId?: string;
+    services?: { serviceId: string; lineTotalMinor: number }[];
     // Cart line items — needed for PRODUCT-scoped coupons.
     items?: { productId: string; lineTotalMinor: number }[];
   };

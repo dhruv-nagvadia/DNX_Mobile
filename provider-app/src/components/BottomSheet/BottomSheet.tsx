@@ -5,7 +5,6 @@ import {
   Easing,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -22,7 +21,7 @@ import { BottomSheetProps, SheetButtonProps, SheetOptionProps } from './types';
 import { SHEET_BLUE, SHEET_RED, SHEET_SLIDE_FROM, styles } from './styles';
 
 const CLOSE_HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
-const KEYBOARD_BEHAVIOR = Platform.OS === 'ios' ? 'padding' : undefined;
+const KEYBOARD_BEHAVIOR = 'padding';
 
 /**
  * The app's one standard bottom sheet: white, 24px top radius, grabber,

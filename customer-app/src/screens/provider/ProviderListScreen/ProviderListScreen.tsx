@@ -18,6 +18,7 @@ import { useBottomInsetStyle } from '@/hooks/useBottomInsetStyle';
 import { BusinessListCard } from './BusinessListCard';
 import { ListSort, useProviderListScreen } from './useProviderListScreen';
 import { styles } from './styles';
+import { SkeletonList } from '@/components/Skeleton';
 
 const SORTS: { key: ListSort; label: string }[] = [
   { key: 'rating', label: 'Top rated' },
@@ -144,9 +145,7 @@ export default function ProviderListScreen() {
       <ScreenHeader title={title} subtitle={subtitle} />
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        <SkeletonList count={5} />
       ) : (
         <FlatList
           data={providers}

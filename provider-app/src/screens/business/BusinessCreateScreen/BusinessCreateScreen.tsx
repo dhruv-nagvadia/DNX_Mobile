@@ -4,7 +4,6 @@ import {
   BackHandler,
   Image,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StatusBar,
   Switch,
@@ -43,7 +42,8 @@ import { INK, LINK, PILL, TINT } from '@/utils/modernTheme';
 import { DEPOSIT_MAX, DEPOSIT_MIN, MAX_PHOTOS, useBusinessCreateScreen } from './useBusinessCreateScreen';
 import { BusinessCreateStepId } from './types';
 import { categoryIcon } from './categoryIcon';
-import { DoneView } from './DoneView';
+import { DoneView, HoursRequiredView } from './DoneView';
+import { useGetMyBusinessQuery } from '@/redux/api/business/businessApi';
 import { Field } from './Field';
 import { BRAND_BLUE, COVER_PILL, SWITCH_TRACK, styles } from './styles';
 
@@ -171,6 +171,20 @@ export default function BusinessCreateScreen() {
   const isStore = form.type === 'STORE';
   const isFirstStep = step === 0;
 
+  // Live copy of the new business, so saving its hours is noticed on return.
+  const { data: fresh } = useGetMyBusinessQuery(created?.id ?? '', { skip: !created });
+  const live = fresh ?? created;
+  const hoursMissing = !!live && !(live.businessHours ?? []).some((h) => h.isOpen);
+
+  // Hours are required — hardware back can't skip past that step.
+  useEffect(() => {
+    if (!created || !hoursMissing) {
+      return undefined;
+    }
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
+    return () => sub.remove();
+  }, [created, hoursMissing]);
+
   // Android hardware back follows the header: previous step, or ✕ on step 1.
   useEffect(() => {
     if (created) {
@@ -191,6 +205,20 @@ export default function BusinessCreateScreen() {
   }, [created, saving, step, back, close]);
 
   // ── Done (step 6) ───────────────────────────────────────────────────────
+  if (created && hoursMissing) {
+    return (
+      <View style={[styles.root, { paddingTop: insets.top }]}>
+        <StatusBar barStyle="dark-content" backgroundColor={Color.white} />
+        <View style={styles.header}>
+          <View style={styles.headerText}>
+            <Text style={styles.title}>Add business</Text>
+          </View>
+        </View>
+        <HoursRequiredView business={live ?? created} onHours={goToHours} />
+      </View>
+    );
+  }
+
   if (created) {
     return (
       <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -270,7 +298,7 @@ export default function BusinessCreateScreen() {
         ))}
       </View>
 
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView
           style={styles.flex}
           contentContainerStyle={styles.content}

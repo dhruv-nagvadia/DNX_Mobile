@@ -143,6 +143,23 @@ export default function BusinessDetailScreen() {
             </View>
           )}
 
+          {/* Hours not set: the business shows as closed every day until the owner adds them. */}
+          {!business.businessHours?.some((h) => h.isOpen) && (
+            <View style={styles.hoursBanner}>
+              <Clock size={20} color="#92400E" />
+              <View style={styles.bannerMain}>
+                <Text style={styles.hoursBannerTitle}>Add your business hours</Text>
+                <Text style={styles.bannerText}>
+                  Until you do, customers see this business as closed every day and can't book{' '}
+                  {isStore ? 'pickups' : 'a slot'}.
+                </Text>
+              </View>
+              <TouchableOpacity style={styles.hoursBannerBtn} onPress={goToHours} activeOpacity={0.85}>
+                <Text style={styles.hoursBannerBtnText}>Add hours</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
           {/* ── Manage ─────────────────────────────────────────────────── */}
           <Text style={styles.sectionTitle}>Manage</Text>
           <View style={styles.grid}>
@@ -172,7 +189,14 @@ export default function BusinessDetailScreen() {
             )}
             <ManageTile icon={Tag} label="Offers" tint={TINT.peach} width={tileW} onPress={goToCoupons} />
             <ManageTile icon={ImageIcon} label="Photos" tint={TINT.mint} width={tileW} onPress={goToPhotos} />
-            <ManageTile icon={Clock} label="Hours" tint={TINT.lavender} width={tileW} onPress={goToHours} />
+            <ManageTile
+              icon={Clock}
+              label="Hours"
+              tint={TINT.lavender}
+              width={tileW}
+              onPress={goToHours}
+              alert={!business.businessHours?.some((h) => h.isOpen)}
+            />
             <ManageTile icon={Calendar} label="Calendar" tint={TINT.blue} width={tileW} onPress={goToCalendar} />
           </View>
 
@@ -206,7 +230,7 @@ export default function BusinessDetailScreen() {
             title="Opening hours"
             action={<LinkButton label="Edit" icon={<Pencil size={14} color={LINK} />} onPress={goToHours} />}
           >
-            {business.businessHours?.length ? (
+            {business.businessHours?.some((h) => h.isOpen) ? (
               <HoursList hours={business.businessHours} />
             ) : (
               <Text style={styles.muted}>No opening hours set yet. Customers can't see when you are open.</Text>

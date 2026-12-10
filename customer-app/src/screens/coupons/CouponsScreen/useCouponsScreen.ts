@@ -68,6 +68,7 @@ export function useCouponsScreen() {
     const ctx = {
       subtotalMinor: params.subtotalMinor,
       serviceId: params.serviceId,
+      services: params.services,
       items: params.items,
     };
     const all: { coupon: StoreCoupon; source: CouponRow['source'] }[] = [
@@ -83,6 +84,7 @@ export function useCouponsScreen() {
     platformCoupons,
     params.subtotalMinor,
     params.serviceId,
+    params.services,
     params.items,
     params.currency,
   ]);
@@ -97,6 +99,7 @@ export function useCouponsScreen() {
           code,
           subtotalMinor: params.subtotalMinor,
           serviceId: params.serviceId,
+          services: params.services,
           items: params.items,
         }).unwrap();
         dispatch(setAppliedCoupon({ providerId: params.providerId, coupon: preview }));
@@ -111,6 +114,7 @@ export function useCouponsScreen() {
       params.providerId,
       params.subtotalMinor,
       params.serviceId,
+      params.services,
       params.items,
       validateCoupon,
     ],

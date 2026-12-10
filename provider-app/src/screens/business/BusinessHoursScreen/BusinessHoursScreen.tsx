@@ -76,6 +76,7 @@ export default function BusinessHoursScreen() {
     weeklyMinutes,
     openNow,
     dirty,
+    hoursStored,
     error,
     save,
     goBack,
@@ -127,31 +128,33 @@ export default function BusinessHoursScreen() {
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
           >
-            {/* ── Summary tiles ──────────────────────────────────────────── */}
-            <View style={styles.tiles}>
-              <SummaryTile
-                tint={TINT.mint}
-                borderStyle={styles.tileMint}
-                icon={<Clock size={16} color={TINT.mint.icon} strokeWidth={2} />}
-                label="Open now"
-                value={openNow?.label ?? 'Not set'}
-                detail={openNow?.detail}
-              />
-              <SummaryTile
-                tint={TINT.blue}
-                borderStyle={styles.tileBlue}
-                icon={<Calendar size={16} color={TINT.blue.icon} strokeWidth={2} />}
-                label="Open days"
-                value={`${openDaysCount}/7`}
-              />
-              <SummaryTile
-                tint={TINT.lavender}
-                borderStyle={styles.tileLavender}
-                icon={<Timer size={16} color={TINT.lavender.icon} strokeWidth={2} />}
-                label="Per week"
-                value={formatDuration(weeklyMinutes)}
-              />
-            </View>
+            {/* ── Summary tiles (only once hours exist — before that "Open now: Closed" is just noise) ── */}
+            {hoursStored && (
+              <View style={styles.tiles}>
+                <SummaryTile
+                  tint={TINT.mint}
+                  borderStyle={styles.tileMint}
+                  icon={<Clock size={16} color={TINT.mint.icon} strokeWidth={2} />}
+                  label="Open now"
+                  value={openNow?.label ?? 'Not set'}
+                  detail={openNow?.detail}
+                />
+                <SummaryTile
+                  tint={TINT.blue}
+                  borderStyle={styles.tileBlue}
+                  icon={<Calendar size={16} color={TINT.blue.icon} strokeWidth={2} />}
+                  label="Open days"
+                  value={`${openDaysCount}/7`}
+                />
+                <SummaryTile
+                  tint={TINT.lavender}
+                  borderStyle={styles.tileLavender}
+                  icon={<Timer size={16} color={TINT.lavender.icon} strokeWidth={2} />}
+                  label="Per week"
+                  value={formatDuration(weeklyMinutes)}
+                />
+              </View>
+            )}
 
             {/* ── Daily break ────────────────────────────────────────────── */}
             <View style={styles.card}>
@@ -296,7 +299,7 @@ export default function BusinessHoursScreen() {
           {/* ── Sticky save bar ──────────────────────────────────────────── */}
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, Spacing.md) + 4 }]}>
             <Text style={styles.footerStatus} numberOfLines={1}>
-              {dirty ? 'Unsaved changes' : 'All changes saved'}
+              {!hoursStored ? 'Not saved yet — save to set these hours' : dirty ? 'Unsaved changes' : 'All changes saved'}
             </Text>
             <TouchableOpacity
               style={[styles.saveBtn, saveDisabled && !saving && styles.saveBtnDisabled]}

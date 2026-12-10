@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -14,12 +13,13 @@ import { GradientBackground } from '@/components/GradientBackground';
 import { RemoteImage } from '@/components/RemoteImage';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { IMAGE_FADE } from '@/utils/homeTiles';
-import { INK, LINK, ModernSize } from '@/utils/modernTheme';
+import { INK, ModernSize } from '@/utils/modernTheme';
 import { useBottomInsetStyle } from '@/hooks/useBottomInsetStyle';
 
 import { SubcategoryCard } from './SubcategoryCard';
 import { useCategoryScreen } from './useCategoryScreen';
 import { styles } from './styles';
+import { SkeletonGrid } from '@/components/Skeleton';
 
 const HIT = { top: 8, bottom: 8, left: 8, right: 8 };
 const BANNER_FALLBACK = ['#1E3A8A', '#1D4ED8', '#3B82F6'];
@@ -97,7 +97,7 @@ export default function CategoryScreen() {
         {/* ── Sub-categories ───────────────────────────────────────────── */}
         <Text style={styles.sectionTitle}>{sectionTitle}</Text>
         {isLoading ? (
-          <ActivityIndicator color={LINK} style={styles.loader} />
+          <SkeletonGrid columns={2} count={4} flush />
         ) : subcategories.length === 0 ? (
           <Text style={styles.stateText}>{emptyText}</Text>
         ) : (

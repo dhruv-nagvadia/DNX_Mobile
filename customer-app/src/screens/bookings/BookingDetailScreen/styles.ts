@@ -313,6 +313,10 @@ export const styles = StyleSheet.create({
     fontSize: ModernType.body,
     color: META,
   },
+  payItemLabel: {
+    flex: 1,
+    marginRight: 12,
+  },
   payValue: {
     fontSize: ModernType.body,
     fontWeight: FontWeight.semibold,

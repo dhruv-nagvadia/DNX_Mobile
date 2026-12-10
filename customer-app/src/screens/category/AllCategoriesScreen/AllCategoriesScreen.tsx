@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   View,
   useWindowDimensions,
@@ -17,10 +16,11 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { useGetCategoriesQuery } from '@/redux/api/category/categoryApi';
 import { Category } from '@/redux/api/category/types';
 import { ROUTES, RootStackParamList } from '@/navigation/routes';
-import { LINK, ModernSize } from '@/utils/modernTheme';
+import { ModernSize } from '@/utils/modernTheme';
 import { useBottomInsetStyle } from '@/hooks/useBottomInsetStyle';
 
 import { GAP, styles } from './styles';
+import { SkeletonGrid } from '@/components/Skeleton';
 
 type Nav = {
   navigate: <T extends keyof RootStackParamList>(r: T, p?: RootStackParamList[T]) => void;
@@ -63,9 +63,7 @@ export default function AllCategoriesScreen() {
       <ScreenHeader title={TITLES[type]} subtitle={subtitle} />
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        <SkeletonGrid columns={isStore ? 2 : 3} count={isStore ? 6 : 9} aspect={isStore ? 0.75 : 1} />
       ) : (
         <ScrollView contentContainerStyle={withBottomInset(styles.content)} showsVerticalScrollIndicator={false}>
           <View style={[styles.grid, !isStore && { gap: serviceGap }]}>

@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   StatusBar,
   Text,
@@ -26,6 +25,7 @@ import {
   ServiceResultRow,
 } from './parts';
 import { styles } from './styles';
+import { SkeletonList } from '@/components/Skeleton';
 
 const TYPES: { key: TypeFilter; label: string }[] = [
   { key: 'ALL', label: 'All' },
@@ -380,9 +380,7 @@ export default function SearchScreen() {
       {!hasActiveQuery ? (
         renderBrowse()
       ) : isFetching && resultCount === 0 ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        <SkeletonList count={5} />
       ) : resultCount === 0 ? (
         renderEmpty()
       ) : (

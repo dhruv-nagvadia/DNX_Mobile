@@ -99,6 +99,7 @@ function BusinessCard({
   // matches the web app.
   const categoryName = b.subcategory?.name ?? b.category?.name;
   const { pct, pending } = profileProgress(b);
+  const hoursMissing = !(b.businessHours ?? []).some((h) => h.isOpen);
 
   const status = b.isBlocked
     ? { label: 'Blocked', colors: PILL.red, Icon: Ban }
@@ -166,6 +167,18 @@ function BusinessCard({
       </View>
 
       <View style={[styles.divider, styles.dividerInset]} />
+
+      {hoursMissing && (
+        <>
+          <View style={styles.hoursNote}>
+            <Clock size={16} color="#92400E" />
+            <Text style={styles.hoursNoteText} numberOfLines={2}>
+              Add business hours — shows as closed until then
+            </Text>
+          </View>
+          <View style={styles.divider} />
+        </>
+      )}
 
       {pending > 0 && (
         <>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { MapPin } from 'lucide-react-native';
 
 import { AppHeader } from '@/components/AppHeader';
@@ -30,7 +30,7 @@ export default function BusinessEditScreen() {
   return (
     <View style={styles.root}>
       <AppHeader title="Edit Business" variant="light" />
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView contentContainerStyle={withBottomInset(styles.content)} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {!!error && <Text style={styles.errorText}>{error}</Text>}
 

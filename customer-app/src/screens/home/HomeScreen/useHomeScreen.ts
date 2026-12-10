@@ -66,7 +66,7 @@ export function useHomeScreen() {
 
   // "Popular services to book" — one service per business (its most-booked),
   // ranked by the business's rating, then its number of reviews (backend order).
-  const { data: servicesPage } = useSearchServicesQuery({
+  const { data: servicesPage, isLoading: popularLoading } = useSearchServicesQuery({
     limit: POPULAR_SERVICES_LIMIT,
     sort: 'rating',
     onePerProvider: true,
@@ -75,7 +75,7 @@ export function useHomeScreen() {
   const popularServices = servicesPage?.items ?? [];
 
   // "Open now near you" — service businesses open right now, nearest first.
-  const { data: openNowPage } = useGetProvidersQuery({
+  const { data: openNowPage, isLoading: openNowLoading } = useGetProvidersQuery({
     type: 'SERVICE',
     openNow: true,
     sort: 'nearest',
@@ -314,10 +314,14 @@ export function useHomeScreen() {
     hasMoreStoreCategories,
     hasMoreProductTypes,
     categoriesLoading,
+    popularLoading,
+    openNowLoading,
     popularServices,
     openNow: openNowPage?.items ?? [],
     openNowBanner,
     nextBooking: upcomingBookings[0] ?? null,
+    // Soonest few — Home shows them as an auto-scrolling carousel.
+    upcomingBookings: upcomingBookings.slice(0, 6),
     upcomingCount: upcomingBookings.length,
     bookAgain,
     stores: storesPage?.items ?? [],

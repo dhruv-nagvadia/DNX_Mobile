@@ -7,12 +7,15 @@ import { useGetStoreCouponsQuery, useGetApplicablePlatformCouponsQuery } from '@
 import { PlatformCoupon, StoreCoupon } from '@/redux/api/order/types';
 
 import { styles } from './styles';
+import { SkeletonRows } from '@/components/Skeleton';
 
 /** What's being purchased, for scope-aware eligibility (matches the backend). */
 export interface CouponContext {
   subtotalMinor: number;
   /** The service being booked — needed for SERVICE-scoped coupons. */
   serviceId?: string;
+  /** Every service in the booking — a SERVICE coupon applies if its service is among them. */
+  services?: { serviceId: string; lineTotalMinor: number }[];
   /** Cart line items — needed for PRODUCT-scoped coupons. */
   items?: { productId: string; lineTotalMinor: number }[];
 }
@@ -64,6 +67,7 @@ export function couponEligibility(
   currency = 'INR',
 ): { ok: boolean; hint?: string } {
   if (c.scope === 'SERVICE') {
+    if (ctx.services?.some((l) => l.serviceId === c.serviceId)) return { ok: true };
     if (ctx.serviceId && ctx.serviceId === c.serviceId) return { ok: true };
     return { ok: false, hint: `Only valid on ${c.serviceName ?? 'a specific service'}` };
   }
@@ -139,7 +143,7 @@ export function CouponList({
       <Text style={styles.sectionLabel}>Available offers</Text>
 
       {isFetching ? (
-        <ActivityIndicator color={Color.primary} style={styles.loading} />
+        <SkeletonRows count={2} flush />
       ) : coupons.length === 0 ? (
         <Text style={styles.empty}>No offers available right now.</Text>
       ) : (

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
   Share,
@@ -53,6 +52,7 @@ import {
 } from '@/utils/units';
 
 import { styles } from './styles';
+import { SkeletonDetail } from '@/components/Skeleton';
 
 const AMBER = '#F59E0B';
 /** Quick-pick amounts per measure, in base units (g, ml, pieces). */
@@ -204,9 +204,7 @@ export default function ProductDetailScreen() {
     return (
       <View style={styles.container}>
         <ScreenHeader title="Product" />
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        <SkeletonDetail />
       </View>
     );
   }

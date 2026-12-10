@@ -1,5 +1,5 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { CalendarDays, Check, Percent, Power, SlidersHorizontal, Tag, Target } from 'lucide-react-native';
 
 import { CouponScope, DiscountType } from '@/redux/api/business/types';
@@ -83,7 +83,7 @@ export default function CouponFormScreen() {
   return (
     <View style={kit.root}>
       <FormHeader title={isNew ? 'Add offer' : 'Edit offer'} subtitle={businessName} />
-      <KeyboardAvoidingView style={kit.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={kit.flex} behavior="padding">
         <ScrollView
           style={kit.flex}
           contentContainerStyle={withBottomInset(kit.content)}

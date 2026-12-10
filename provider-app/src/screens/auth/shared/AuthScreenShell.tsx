@@ -33,9 +33,13 @@ export function AuthScreenShell({ subtitle, children, footer }: AuthScreenShellP
     <View style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor={HERO_NAVY} />
 
+      {/* Android draws edge-to-edge (targetSdk 36), so `adjustResize` no longer
+          shrinks the window — KeyboardAvoidingView has to do it. iOS uses the
+          ScrollView's own keyboard-inset handling instead (below). */}
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
+        enabled={Platform.OS === 'android'}
       >
         <ScrollView
           style={styles.flex}
@@ -44,6 +48,8 @@ export function AuthScreenShell({ subtitle, children, footer }: AuthScreenShellP
             { paddingBottom: insets.bottom + 24 },
           ]}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
           bounces={false}
         >

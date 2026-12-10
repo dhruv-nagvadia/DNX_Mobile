@@ -138,6 +138,15 @@ export const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 9,
   },
+  apptServiceGap: {
+    marginTop: 12,
+  },
+  apptTotalLine: {
+    marginTop: 10,
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#475569',
+  },
   apptDivider: {
     borderTopWidth: 1,
     borderTopColor: Color.border,

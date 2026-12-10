@@ -1,8 +1,9 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { Alert } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
-import { useAppSelector } from '@/redux/hooks';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { clearAppliedCoupon } from '@/redux/slices/couponSlice';
 import {
   useGetProviderByIdQuery,
   useGetProviderReviewsQuery,
@@ -17,8 +18,11 @@ import { ROUTES } from '@/navigation/routes';
 import { ProviderDetailNavigationProp, ProviderDetailRouteProp } from './types';
 import { useBusinessExtras } from './useBusinessExtras';
 
-// Fallback only, used before a service is selected — once one is, slots step
-// by that service's own duration (see buildSlots).
+/** How many services the business page lists up front; the rest sit behind "View all". */
+const POPULAR_COUNT = 3;
+
+// Fallback only, used before a service is selected — once any are, slots step
+// by their combined duration (see buildSlots).
 const DEFAULT_SLOT_DURATION_MIN = 30;
 
 /** A busy interval, in epoch milliseconds. */
@@ -162,6 +166,7 @@ function buildSlots(
 export function useProviderDetail() {
   const navigation = useNavigation<ProviderDetailNavigationProp>();
   const { params } = useRoute<ProviderDetailRouteProp>();
+  const dispatch = useAppDispatch();
 
   const isReschedule = !!params.rescheduleBookingId;
 
@@ -175,18 +180,42 @@ export function useProviderDetail() {
   const { data: reviews = [] } = useGetProviderReviewsQuery(params.providerId);
   const [reschedule, { isLoading: rescheduling }] = useRescheduleBookingMutation();
 
-  // When rescheduling, the service is fixed to the original booking's service.
-  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(
-    params.rescheduleServiceId ?? null,
+  // Any number of services can be ticked for one booking. When rescheduling they
+  // are fixed to the original booking's services; "Book again" / a tapped search
+  // result arrive with them pre-selected. Order = pick order (the first is the
+  // booking's primary service).
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(
+    params.rescheduleServiceIds ?? (params.rescheduleServiceId ? [params.rescheduleServiceId] : []),
   );
   const [dayIndex, setDayIndex] = useState(0);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
 
   const days = useMemo(buildDays, []);
 
-  const services = provider?.services ?? [];
-  const selectedService = services.find((s) => s.id === selectedServiceId) ?? null;
-  const durationMin = selectedService?.durationMin ?? DEFAULT_SLOT_DURATION_MIN;
+  // Most-booked first (the backend orders them) — the top few lead the page.
+  const services = useMemo(() => provider?.services ?? [], [provider?.services]);
+  const selectedServices = useMemo(
+    () =>
+      selectedServiceIds
+        .map((id) => services.find((s) => s.id === id))
+        .filter((s): s is NonNullable<typeof s> => !!s),
+    [selectedServiceIds, services],
+  );
+  const totalPriceMinor = selectedServices.reduce((sum, s) => sum + s.priceMinor, 0);
+  const totalDurationMin = selectedServices.reduce((sum, s) => sum + s.durationMin, 0);
+  const durationMin = totalDurationMin || DEFAULT_SLOT_DURATION_MIN;
+
+  // The list on the page: the popular few, plus anything ticked from "View all"
+  // that isn't among them (so the customer always sees what they chose).
+  const visibleServices = useMemo(() => {
+    if (isReschedule) {
+      return selectedServices;
+    }
+    const top = services.slice(0, POPULAR_COUNT);
+    const extra = selectedServices.filter((s) => !top.some((t) => t.id === s.id));
+    return [...top, ...extra];
+  }, [isReschedule, services, selectedServices]);
+  const hasMoreServices = !isReschedule && services.length > POPULAR_COUNT;
 
   const bookedIntervals = useMemo<Interval[]>(
     () =>
@@ -265,20 +294,52 @@ export function useProviderDetail() {
     }
   }, [provider, navigation]);
 
-  const selectService = useCallback((id: string) => setSelectedServiceId(id), []);
+  // A coupon was priced for the previous selection — changing the services makes it
+  // stale, so it is dropped and re-applied on the summary if the customer still wants it.
+  const firstSelectionRef = useRef(true);
+  useEffect(() => {
+    if (firstSelectionRef.current) {
+      firstSelectionRef.current = false;
+      return;
+    }
+    dispatch(clearAppliedCoupon(params.providerId));
+  }, [selectedServiceIds, dispatch, params.providerId]);
+
+  const toggleService = useCallback((id: string) => {
+    setSelectedServiceIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }, []);
+
+  // The "View all" page hands the customer's choice back through this param and
+  // returns here — apply it once, then clear it so it can't re-apply later.
+  useEffect(() => {
+    if (params.pickedServiceIds) {
+      setSelectedServiceIds(params.pickedServiceIds);
+      navigation.setParams({ pickedServiceIds: undefined });
+    }
+  }, [params.pickedServiceIds, navigation]);
+
+  const onViewAllServices = useCallback(() => {
+    if (provider) {
+      navigation.navigate(ROUTES.SELECT_SERVICES, {
+        providerId: provider.id,
+        name: provider.businessName,
+        selectedIds: selectedServiceIds,
+      });
+    }
+  }, [provider, navigation, selectedServiceIds]);
   const selectDay = useCallback((i: number) => {
     setDayIndex(i);
     setSelectedSlot(null); // slots differ per day
   }, []);
   const selectSlot = useCallback((iso: string) => setSelectedSlot(iso), []);
 
-  const canBook = !!selectedServiceId && !!selectedSlot && !submitting;
+  const canBook = selectedServices.length > 0 && !!selectedSlot && !submitting;
 
   // The book button: reschedule directly, otherwise review the summary (cost + offers) first.
   const onBook = useCallback(async () => {
     if (!provider) return;
-    if (!selectedServiceId) {
-      Alert.alert('Select a service', 'Choose a service before picking a time.');
+    if (selectedServices.length === 0) {
+      Alert.alert('Select a service', 'Choose at least one service before picking a time.');
       return;
     }
     if (!selectedSlot) {
@@ -308,12 +369,12 @@ export function useProviderDetail() {
     }
     navigation.navigate(ROUTES.BOOKING_SUMMARY, {
       providerId: provider.id,
-      serviceId: selectedServiceId,
+      serviceIds: selectedServices.map((s) => s.id),
       startTime: selectedSlot,
     });
   }, [
     provider,
-    selectedServiceId,
+    selectedServices,
     selectedSlot,
     isReschedule,
     params.rescheduleBookingId,
@@ -352,9 +413,14 @@ export function useProviderDetail() {
     onViewAllReviews,
     openGallery,
     services,
-    selectedService,
-    selectedServiceId,
-    selectService,
+    visibleServices,
+    hasMoreServices,
+    selectedServices,
+    selectedServiceIds,
+    toggleService,
+    onViewAllServices,
+    totalPriceMinor,
+    totalDurationMin,
     days,
     dayIndex,
     selectDay,

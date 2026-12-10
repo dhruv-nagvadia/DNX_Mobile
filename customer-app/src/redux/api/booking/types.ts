@@ -5,6 +5,14 @@ export type BookingStatus =
 export type PaymentStatus = 'PENDING' | 'PARTIAL' | 'PAID' | 'FAILED' | 'REFUNDED';
 export type PaymentMethod = 'ONLINE' | 'CASH' | 'PARTIAL';
 
+export interface BookingItem {
+  id: string;
+  serviceId: string;
+  name: string;
+  priceMinor: number;
+  durationMin: number;
+}
+
 export interface Booking {
   id: string;
   status: BookingStatus;
@@ -32,6 +40,8 @@ export interface Booking {
     longitude?: number | null;
     category: { slug: string; name: string };
   };
+  // The primary (first) service. For a multi-service booking `name` reads
+  // "Haircut + Beard" and `durationMin` is the total — see `items` for the breakdown.
   service: {
     id: string;
     name: string;
@@ -39,6 +49,8 @@ export interface Booking {
     travelRequired?: boolean;
     imageUrl?: string | null;
   };
+  // Every service in the booking (price/duration snapshotted when it was placed).
+  items?: BookingItem[];
   review: { id: string; rating: number } | null;
 }
 
@@ -81,10 +93,11 @@ export interface BookedSlot {
 
 export interface CreateBookingRequest {
   providerId: string;
-  serviceId: string;
+  // One or several services in a single booking.
+  serviceIds: string[];
   startTime: string; // ISO datetime
   paymentMethod?: PaymentMethod;
   couponCode?: string;
-  // Required when the selected service is on-location (Service.travelRequired).
+  // Required when any selected service is on-location (Service.travelRequired).
   serviceAddress?: { line: string; latitude?: number; longitude?: number };
 }

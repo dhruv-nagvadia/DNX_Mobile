@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import {
-  ActivityIndicator,
   Image,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
   ScrollView,
   StatusBar,
   Text,
@@ -12,6 +9,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useAutoPager } from '@/hooks/useAutoPager';
 import {
   ChevronDown,
   Flower2,
@@ -26,11 +25,13 @@ import {
   ServiceCategoryTile,
   StoreCard,
   categoryGridMetrics,
+  categoryTileHeight,
   // StoreCategoryCard, // SERVICES-ONLY: unused while products/stores hidden — uncomment to restore
   // useCardWidth, // SERVICES-ONLY: unused while products/stores hidden — uncomment to restore
 } from '@/components/BusinessCards';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { GradientBackground } from '@/components/GradientBackground';
+import { Skeleton, SkeletonList, SkeletonRail } from '@/components/Skeleton';
 import { NotificationBellButton } from '@/components/NotificationBellButton';
 import { INK, LINK, ModernSize, PAGE_BG, TINT } from '@/utils/modernTheme';
 
@@ -114,6 +115,7 @@ export default function HomeScreen() {
     openNow,
     openNowBanner,
     nextBooking,
+    upcomingBookings,
     upcomingCount,
     bookAgain,
     // stores, // SERVICES-ONLY: unused while products/stores hidden — uncomment to restore
@@ -126,6 +128,8 @@ export default function HomeScreen() {
     // hasMoreStoreCategories, // SERVICES-ONLY: unused while products/stores hidden — uncomment to restore
     // hasMoreProductTypes, // SERVICES-ONLY: unused while products/stores hidden — uncomment to restore
     categoriesLoading,
+    popularLoading,
+    openNowLoading,
     onCategoryPress,
     // onProductTypePress, // SERVICES-ONLY: unused while products/stores hidden — uncomment to restore
     onOfferPress,
@@ -170,9 +174,10 @@ export default function HomeScreen() {
   const halfW = Math.floor((contentW - GAP) / 2);
   const heroW = contentW;
 
-  const [heroIndex, setHeroIndex] = useState(0);
-  const onHeroScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
-    setHeroIndex(Math.round(e.nativeEvent.contentOffset.x / heroW));
+  // Banners and upcoming bookings both auto-advance, one page at a time.
+  const hero = useAutoPager(heroBanners.length, heroW);
+  const heroIndex = hero.index;
+  const bookingPager = useAutoPager(upcomingBookings.length, contentW);
 
   // With more categories than fit, the 8th tile becomes "More" (like the mockup).
   // Two rows of three; "View all" (when there are more) opens the full list.
@@ -255,24 +260,47 @@ export default function HomeScreen() {
         {!!nextBooking && (
           <>
             <SectionHead
-              title="Your next booking"
+              title={upcomingCount > 1 ? 'Your upcoming bookings' : 'Your next booking'}
               tight
               onViewAll={upcomingCount > 1 ? goToBookings : undefined}
             />
-            <UpcomingBookingCard
-              booking={nextBooking}
-              onView={onViewBooking}
-              onDirections={onDirections}
-            />
+            <ScrollView
+              ref={bookingPager.ref}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              {...bookingPager.pagerProps}
+            >
+              {upcomingBookings.map((b) => (
+                <View key={b.id} style={[styles.upcomingPage, { width: contentW }]}>
+                  <UpcomingBookingCard
+                    booking={b}
+                    onView={onViewBooking}
+                    onDirections={onDirections}
+                  />
+                </View>
+              ))}
+            </ScrollView>
+            {upcomingBookings.length > 1 && (
+              <View style={styles.heroDots}>
+                {upcomingBookings.map((b, i) => (
+                  <View
+                    key={b.id}
+                    style={[styles.heroDot, i === bookingPager.index && styles.heroDotActive]}
+                  />
+                ))}
+              </View>
+            )}
           </>
         )}
 
         {/* Hero carousel — value-prop banners (unchanged from the original design) */}
         <ScrollView
+          ref={hero.ref}
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={onHeroScroll}
+          {...hero.pagerProps}
           style={[styles.heroScroll, !nextBooking && styles.heroAfterSearch]}
         >
           {heroBanners.map((b) => {
@@ -370,7 +398,11 @@ export default function HomeScreen() {
           onViewAll={showMoreCategories ? goToAllServiceCategories : undefined}
         />
         {categoriesLoading ? (
-          <ActivityIndicator color={LINK} />
+          <View style={[styles.grid, { gap: categoryGap }]}>
+            {Array.from({ length: HOME_CATEGORY_SLOTS }, (_, i) => (
+              <Skeleton key={i} width={categoryW} height={categoryTileHeight(categoryW)} radius={14} />
+            ))}
+          </View>
         ) : (
           <View style={[styles.grid, { gap: categoryGap }]}>
             {serviceTiles.map((c, i) => (
@@ -502,7 +534,13 @@ export default function HomeScreen() {
         )}
 
         {/* ── Open now near you ────────────────────────────────────────── */}
-        {openNow.length > 0 && (
+        {openNowLoading && (
+          <>
+            <SectionHead title="Open now near you" />
+            <SkeletonRail cardWidth={nearW} count={3} />
+          </>
+        )}
+        {!openNowLoading && openNow.length > 0 && (
           <>
             <SectionHead title="Open now near you" onViewAll={goToOpenNow} />
             {!!openNowBanner && <Text style={styles.scopeText}>{openNowBanner}</Text>}
@@ -522,7 +560,13 @@ export default function HomeScreen() {
         )}
 
         {/* ── Popular services to book — the service leads, not the business ── */}
-        {popularServices.length > 0 && (
+        {popularLoading && (
+          <>
+            <SectionHead title="Popular services to book" />
+            <SkeletonList count={3} thumb={64} flush />
+          </>
+        )}
+        {!popularLoading && popularServices.length > 0 && (
           <>
             <SectionHead title="Popular services to book" onViewAll={goToAllServices} />
             <View style={styles.list}>

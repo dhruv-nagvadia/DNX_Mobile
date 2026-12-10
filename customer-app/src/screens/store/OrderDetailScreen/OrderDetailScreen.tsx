@@ -19,7 +19,7 @@ import { CircleQuestionMark, Star } from 'lucide-react-native';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useReorder } from '@/hooks/useReorder';
 import { Color } from '@/utils/Theme';
-import { INK, LINK } from '@/utils/modernTheme';
+import { INK } from '@/utils/modernTheme';
 import { formatMoney } from '@/utils/units';
 import { orderPayLabel } from '@/utils/orderStatus';
 import {
@@ -49,6 +49,7 @@ import {
   orderRef,
 } from './parts';
 import { AMBER, styles } from './styles';
+import { SkeletonSections } from '@/components/Skeleton';
 
 /** Per-product rating modal target (the store review is rated inline). */
 type ProductTarget = { productId: string; name: string } | null;
@@ -129,9 +130,7 @@ export default function OrderDetailScreen() {
     return (
       <View style={styles.container}>
         <ScreenHeader title="Order details" right={helpButton} />
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        <SkeletonSections count={4} />
       </View>
     );
   }

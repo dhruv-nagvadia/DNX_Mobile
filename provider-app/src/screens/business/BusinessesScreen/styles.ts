@@ -213,6 +213,26 @@ export const styles = StyleSheet.create({
     marginLeft: THUMB_W + Spacing.sm + 4,
   },
 
+  // Hours-not-set strip
+  hoursNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginHorizontal: Spacing.md,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: '#FFF6E0',
+    borderWidth: 1,
+    borderColor: '#F6DFA6',
+  },
+  hoursNoteText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#92400E',
+  },
+
   // Profile progress
   progress: {
     gap: Spacing.sm,

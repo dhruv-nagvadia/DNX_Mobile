@@ -237,6 +237,43 @@ export const styles = StyleSheet.create({
     color: INK,
   },
 
+  manageAlertDot: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#F59E0B',
+  },
+  hoursBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 16,
+    padding: 14,
+    borderRadius: 14,
+    backgroundColor: '#FFF6E0',
+    borderWidth: 1,
+    borderColor: '#F6DFA6',
+  },
+  hoursBannerTitle: {
+    fontSize: 15,
+    fontWeight: FontWeight.bold,
+    color: '#92400E',
+  },
+  hoursBannerBtn: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: '#92400E',
+  },
+  hoursBannerBtnText: {
+    fontSize: 13,
+    fontWeight: FontWeight.bold,
+    color: '#FFFFFF',
+  },
+
   // ── Section titles / cards ──────────────────────────────────────────────
   sectionTitle: {
     marginTop: 22,

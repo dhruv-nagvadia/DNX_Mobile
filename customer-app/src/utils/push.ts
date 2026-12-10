@@ -78,6 +78,16 @@ async function registerToken(token: string): Promise<void> {
 }
 
 /**
+ * Resolves once the notification permission prompt has been answered (or there is
+ * none to show). Android/iOS can only show one permission dialog at a time — a second
+ * request fired while one is open is auto-denied — so the location prompt waits on this.
+ */
+let permissionSettled: Promise<void> = Promise.resolve();
+export function whenPushPermissionSettled(): Promise<void> {
+  return permissionSettled;
+}
+
+/**
  * Asks for permission, registers this device's FCM token with the backend and
  * keeps it registered across token refreshes. Call once the user is logged in;
  * returns a cleanup function.
@@ -85,13 +95,20 @@ async function registerToken(token: string): Promise<void> {
 export function startPushRegistration(): () => void {
   const fb = loadMessaging();
   if (!fb) {
+    permissionSettled = Promise.resolve();
     return noop;
   }
   const { m, api } = fb;
   let active = true;
+  let release: () => void = noop;
+  permissionSettled = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   (async () => {
     try {
-      if (!(await requestPermission(m, api)) || !active) {
+      const granted = await requestPermission(m, api);
+      release();
+      if (!granted || !active) {
         return;
       }
       const token = await api.getToken(m);
@@ -99,6 +116,7 @@ export function startPushRegistration(): () => void {
         await registerToken(token);
       }
     } catch (e) {
+      release();
       DEBUG_LOGGER(
         `Push registration failed: ${String(e)}`,
         'startPushRegistration',
@@ -121,6 +139,7 @@ export function startPushRegistration(): () => void {
   }
   return () => {
     active = false;
+    release();
     unsubscribe();
   };
 }

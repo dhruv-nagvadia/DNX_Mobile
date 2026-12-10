@@ -80,3 +80,38 @@ export function DoneView({ business, isStore, onCatalog, onHours, onPhotos }: Do
     </ScrollView>
   );
 }
+
+interface HoursRequiredViewProps {
+  business: Business;
+  onHours: () => void;
+}
+
+/**
+ * Required step right after creating a business: it stays hidden from customers
+ * (and would read "closed" every day) until at least one day is open, so there
+ * is no way past this view until the hours are saved.
+ */
+export function HoursRequiredView({ business, onHours }: HoursRequiredViewProps) {
+  return (
+    <ScrollView contentContainerStyle={styles.doneContent} showsVerticalScrollIndicator={false}>
+      <View style={styles.celebrate}>
+        <View style={styles.checkCircle}>
+          <Clock size={46} color={SUCCESS_GREEN} strokeWidth={2.4} />
+        </View>
+      </View>
+      <Text style={styles.doneTitle}>One last step</Text>
+      <Text style={styles.doneSub}>
+        {business.businessName} is saved, but customers can&apos;t see it (and it would show as
+        closed every day) until you set your opening hours.
+      </Text>
+      <TouchableOpacity
+        style={[styles.primaryBtn, styles.primaryBtnFull]}
+        activeOpacity={0.85}
+        onPress={onHours}
+        accessibilityRole="button"
+      >
+        <Text style={styles.primaryText}>Set business hours</Text>
+      </TouchableOpacity>
+    </ScrollView>
+  );
+}

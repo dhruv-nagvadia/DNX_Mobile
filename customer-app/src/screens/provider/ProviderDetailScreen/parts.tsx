@@ -346,7 +346,9 @@ export function LocationHoursCard({
         <View style={styles.hoursCol}>
           {hoursRows.map((r) => (
             <View key={r.day} style={styles.hoursRow}>
-              <Text style={[styles.hoursDay, r.isToday && styles.hoursToday]}>{r.day}</Text>
+              <Text style={[styles.hoursDay, r.isToday && styles.hoursToday]} numberOfLines={1}>
+                {r.day}
+              </Text>
               <Text
                 style={[
                   styles.hoursTime,

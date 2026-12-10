@@ -205,6 +205,10 @@ export const styles = StyleSheet.create({
   heroSubtitleBold: { fontWeight: FontWeight.semibold },
   heroSubtitleOnLight: { color: Color.textSecondary },
   heroSubtitleDark: { color: Color.textSecondary, marginTop: 2, textAlign: 'center' },
+  // One page of the upcoming-bookings carousel (room under the card for its shadow).
+  upcomingPage: {
+    paddingBottom: 4,
+  },
   heroDots: {
     flexDirection: 'row',
     justifyContent: 'center',

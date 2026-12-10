@@ -122,12 +122,12 @@ export function BusinessCard({ provider }: { provider: Provider }) {
  */
 export function OffersStrip({
   providerId,
-  serviceId,
+  services,
   subtotalMinor,
   currency,
 }: {
   providerId: string;
-  serviceId: string;
+  services: { id: string; priceMinor: number }[];
   subtotalMinor: number;
   currency: string;
 }) {
@@ -141,13 +141,21 @@ export function OffersStrip({
   });
   // Store coupons scoped to another service or to products can't apply to this booking.
   const storeCount = storeCoupons.filter(
-    (c) => c.scope !== 'PRODUCT' && (c.scope !== 'SERVICE' || c.serviceId === serviceId),
+    (c) =>
+      c.scope !== 'PRODUCT' &&
+      (c.scope !== 'SERVICE' || services.some((svc) => svc.id === c.serviceId)),
   ).length;
   const count = storeCount + platformCoupons.length;
   const countText = `${count} ${count === 1 ? 'offer' : 'offers'} available`;
 
   const viewOffers = () =>
-    navigation.navigate(ROUTES.COUPONS, { providerId, subtotalMinor, currency, serviceId });
+    navigation.navigate(ROUTES.COUPONS, {
+      providerId,
+      subtotalMinor,
+      currency,
+      serviceId: services[0]?.id,
+      services: services.map((svc) => ({ serviceId: svc.id, lineTotalMinor: svc.priceMinor })),
+    });
 
   if (!applied && count === 0) {
     return null;

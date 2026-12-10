@@ -44,7 +44,7 @@ export default function BookingProcessingScreen() {
   const {
     providerId,
     providerName,
-    serviceId,
+    serviceIds,
     serviceName,
     startTime,
     method,
@@ -61,7 +61,16 @@ export default function BookingProcessingScreen() {
   const [verifyPayment] = useVerifyPaymentMutation();
   const [syncPayment] = useSyncPaymentMutation();
 
-  const [stage, setStage] = useState<Stage>('booking');
+  const [stage, setStageState] = useState<Stage>('booking');
+  // What the unmount cleanup needs to know: which booking (if any) this screen
+  // created, and whether it has been settled (paid / failed / already released).
+  const stageRef = useRef<Stage>('booking');
+  const createdIdRef = useRef<string | null>(null);
+  const settledRef = useRef(false);
+  const setStage = (next: Stage) => {
+    stageRef.current = next;
+    setStageState(next);
+  };
   const [failure, setFailure] = useState<{
     title: string;
     message: string;
@@ -114,6 +123,7 @@ export default function BookingProcessingScreen() {
       amountPaidMinor: number,
       outcome: BookingSuccessOutcome,
     ) => {
+      settledRef.current = true;
       navigation.replace(ROUTES.BOOKING_SUCCESS, {
         bookingId,
         providerName,
@@ -131,6 +141,7 @@ export default function BookingProcessingScreen() {
     // same kind of clear failure state the cart's checkout uses, instead of
     // landing on a "booking done" screen with a payment-pending footnote.
     const failPayment = async (bookingId: string) => {
+      settledRef.current = true;
       try {
         await cancelBooking({ id: bookingId, providerId }).unwrap();
       } catch {
@@ -152,7 +163,7 @@ export default function BookingProcessingScreen() {
       try {
         created = await createBooking({
           providerId,
-          serviceId,
+          serviceIds,
           startTime,
           paymentMethod: method,
           couponCode,
@@ -189,7 +200,13 @@ export default function BookingProcessingScreen() {
         return;
       }
 
+      createdIdRef.current = created.id;
       if (cancelled) {
+        // Left the screen while the booking was being created — give the slot straight back.
+        if (method !== 'CASH') {
+          settledRef.current = true;
+          cancelBooking({ id: created.id, providerId }).catch(() => undefined);
+        }
         return;
       }
       dispatch(clearAppliedCoupon(providerId));
@@ -300,6 +317,19 @@ export default function BookingProcessingScreen() {
       cancelled = true;
       unsubscribe();
       clearTimeout(fallback);
+      // Backed out before paying (Back button / swipe): the booking only exists
+      // as a hidden slot hold, so release it now instead of leaving the slot
+      // greyed out until the hold times out. Not once payment is being confirmed.
+      const heldId = createdIdRef.current;
+      if (
+        heldId &&
+        method !== 'CASH' &&
+        !settledRef.current &&
+        stageRef.current !== 'confirming'
+      ) {
+        settledRef.current = true;
+        cancelBooking({ id: heldId, providerId }).catch(() => undefined);
+      }
     };
     // Runs exactly once — `params` is a one-time snapshot taken when a
     // payment method was chosen.
@@ -330,8 +360,12 @@ export default function BookingProcessingScreen() {
               accessibilityRole="button"
               onPress={() =>
                 failure.retry === 'reschedule'
-                  ? navigation.replace(ROUTES.PROVIDER_DETAILS, { providerId, name: providerName })
-                  : navigation.replace(ROUTES.BOOKING_SUMMARY, { providerId, serviceId, startTime })
+                  ? navigation.popTo(
+                      ROUTES.PROVIDER_DETAILS,
+                      { providerId, name: providerName, rescheduleServiceIds: serviceIds },
+                      { merge: true },
+                    )
+                  : navigation.goBack()
               }
             >
               {failure.retry === 'reschedule' ? (

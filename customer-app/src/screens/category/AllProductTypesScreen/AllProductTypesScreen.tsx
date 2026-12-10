@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, ScrollView, View, useWindowDimensions } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import { CARD_GAP, ProductTypeCard } from '@/components/BusinessCards';
@@ -7,10 +7,11 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { useGetProductTypesQuery } from '@/redux/api/productType/productTypeApi';
 import { ProductType } from '@/redux/api/productType/types';
 import { ROUTES, RootStackParamList } from '@/navigation/routes';
-import { LINK, ModernSize } from '@/utils/modernTheme';
+import { ModernSize } from '@/utils/modernTheme';
 import { useBottomInsetStyle } from '@/hooks/useBottomInsetStyle';
 
 import { styles } from './styles';
+import { SkeletonGrid } from '@/components/Skeleton';
 
 type Nav = {
   navigate: <T extends keyof RootStackParamList>(r: T, p?: RootStackParamList[T]) => void;
@@ -37,9 +38,7 @@ export default function AllProductTypesScreen() {
       />
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        <SkeletonGrid columns={3} count={9} />
       ) : (
         <ScrollView contentContainerStyle={withBottomInset(styles.content)} showsVerticalScrollIndicator={false}>
           <View style={styles.grid}>

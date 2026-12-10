@@ -16,6 +16,7 @@ import LoginScreen from '@/screens/auth/LoginScreen';
 import RegisterScreen from '@/screens/auth/RegisterScreen';
 import ForgotPasswordScreen from '@/screens/auth/ForgotPasswordScreen';
 import HomeScreen from '@/screens/home/HomeScreen';
+import { useNewBookingCount } from '@/hooks/useNewBookingCount';
 import BookingsOrdersScreen from '@/screens/bookingsOrders/BookingsOrdersScreen';
 import OrderDetailScreen from '@/screens/bookingsOrders/OrderDetailScreen';
 import BookingDetailScreen from '@/screens/bookingsOrders/BookingDetailScreen';
@@ -107,6 +108,8 @@ function TabBarButton(props: BottomTabBarButtonProps) {
  * Home's quick cards; everything else from Profile's menu.
  */
 function TabNavigator() {
+  // New bookings waiting for the provider to confirm → red badge on the Bookings tab.
+  const newBookings = useNewBookingCount();
   // The bar's height is fixed, and React Navigation puts the bottom inset (Android's navigation
   // buttons / the iPhone home indicator) INSIDE it — so the height must be the tab content
   // (TAB_CONTENT_HEIGHT) PLUS that inset, or the labels slide down behind the buttons.
@@ -139,6 +142,8 @@ function TabNavigator() {
           // SERVICES-ONLY: product businesses disabled for launch — label was 'Bookings & Orders'; restore when products return
           tabBarLabel: 'Bookings',
           tabBarIcon: BookingsTabIcon,
+          tabBarBadge: newBookings > 0 ? (newBookings > 99 ? '99+' : newBookings) : undefined,
+          tabBarBadgeStyle: { backgroundColor: Color.error, color: Color.white, fontSize: 10, fontWeight: FontWeight.bold },
         }}
       />
       <Tab.Screen

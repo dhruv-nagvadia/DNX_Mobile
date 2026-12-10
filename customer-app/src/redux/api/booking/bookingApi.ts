@@ -35,9 +35,13 @@ export const bookingApi = createApi({
     createBooking: builder.mutation<Booking, CreateBookingRequest>({
       query: (data) => ({ endpoint: endpoints.bookings, method: 'post', data }),
       transformResponse: (res: ApiEnvelope<Booking>) => res.data,
-      invalidatesTags: (_r, _e, { providerId }) => [
+      // An online booking is only a hidden hold until it's paid, and the customer's own
+      // hold must not grey out the slot they are in the middle of paying for (they may
+      // come back to it). The slot list refreshes once payment succeeds, or the hold is
+      // released (cancelBooking).
+      invalidatesTags: (_r, _e, { providerId, paymentMethod }) => [
         'MyBookings',
-        { type: 'BookedSlots', id: providerId },
+        ...(paymentMethod === 'CASH' ? [{ type: 'BookedSlots' as const, id: providerId }] : []),
       ],
     }),
 
@@ -89,7 +93,7 @@ export const bookingApi = createApi({
     >({
       query: (data) => ({ endpoint: endpoints.paymentSimulate, method: 'post', data }),
       transformResponse: (res: ApiEnvelope<{ bookingId: string; paymentStatus: 'PAID' | 'PARTIAL' }>) => res.data,
-      invalidatesTags: ['MyBookings'],
+      invalidatesTags: ['MyBookings', 'BookedSlots'],
     }),
 
     // Verifies the signature the native SDK returns right after a successful charge.
@@ -99,7 +103,7 @@ export const bookingApi = createApi({
     >({
       query: (data) => ({ endpoint: endpoints.paymentVerify, method: 'post', data }),
       transformResponse: (res: ApiEnvelope<VerifyPaymentResult>) => res.data,
-      invalidatesTags: ['MyBookings'],
+      invalidatesTags: ['MyBookings', 'BookedSlots'],
     }),
 
     // Reconciles a payment's status with Razorpay (fallback when the SDK's
@@ -107,7 +111,7 @@ export const bookingApi = createApi({
     syncPayment: builder.mutation<{ paymentStatus: string }, { bookingId: string }>({
       query: (data) => ({ endpoint: endpoints.paymentSync, method: 'post', data }),
       transformResponse: (res: ApiEnvelope<{ paymentStatus: string }>) => res.data,
-      invalidatesTags: ['MyBookings'],
+      invalidatesTags: ['MyBookings', 'BookedSlots'],
     }),
   }),
 });

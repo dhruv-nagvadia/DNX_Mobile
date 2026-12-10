@@ -9,6 +9,7 @@ import { useBottomInsetStyle } from '@/hooks/useBottomInsetStyle';
 
 import { useAllBusinessesScreen } from './useAllBusinessesScreen';
 import { GAP, styles } from './styles';
+import { SkeletonGrid, SkeletonList } from '@/components/Skeleton';
 
 const TITLES = { STORE: 'All stores', SERVICE: 'Popular services' } as const;
 
@@ -46,9 +47,7 @@ export default function AllBusinessesScreen() {
       <ScreenHeader title={title ?? TITLES[type]} subtitle={subtitle} />
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        grid ? <SkeletonGrid columns={2} count={6} aspect={0.75} /> : <SkeletonList count={5} />
       ) : (
         <FlatList
           key={grid ? 'grid' : 'rows'}

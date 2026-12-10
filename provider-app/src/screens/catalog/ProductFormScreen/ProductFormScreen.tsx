@@ -1,5 +1,5 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { Boxes, IndianRupee, Package, Wallet } from 'lucide-react-native';
 
 import { Measure } from '@/redux/api/business/types';
@@ -58,7 +58,7 @@ export default function ProductFormScreen() {
   return (
     <View style={kit.root}>
       <FormHeader title={isNew ? 'Add product' : 'Edit product'} subtitle={businessName} />
-      <KeyboardAvoidingView style={kit.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={kit.flex} behavior="padding">
         <ScrollView
           style={kit.flex}
           contentContainerStyle={withBottomInset(kit.content)}

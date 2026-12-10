@@ -12,12 +12,13 @@ import { Check, Info, Tag, TicketPercent } from 'lucide-react-native';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { discountLabel } from '@/components/CouponSheet';
 import { StoreCoupon } from '@/redux/api/order/types';
-import { ACTION, PILL } from '@/utils/modernTheme';
+import { PILL } from '@/utils/modernTheme';
 import { formatMoney } from '@/utils/units';
 import { useBottomInsetStyle } from '@/hooks/useBottomInsetStyle';
 
 import { CouponRow, useCouponsScreen } from './useCouponsScreen';
 import { styles, MUTED, PEACH_FG, LAVENDER_FG } from './styles';
+import { SkeletonRows } from '@/components/Skeleton';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -271,7 +272,7 @@ export default function CouponsScreen() {
         </View>
 
         {isFetching && rows.length === 0 ? (
-          <ActivityIndicator color={ACTION} style={styles.loading} />
+          <SkeletonRows count={3} flush />
         ) : rows.length === 0 ? (
           <View style={styles.empty}>
             <View style={styles.emptyIcon}>

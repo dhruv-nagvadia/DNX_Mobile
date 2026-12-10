@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   Text,
   TextInput,
@@ -16,12 +15,13 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { StoreProductCard } from '@/components/StoreProductCard';
 import { Product } from '@/redux/api/provider/types';
 import { ROUTES } from '@/navigation/routes';
-import { ACTION, INK, ModernSize } from '@/utils/modernTheme';
+import { INK, ModernSize } from '@/utils/modernTheme';
 import { formatMoney } from '@/utils/units';
 
 import { useProviderProductsScreen } from './useProviderProductsScreen';
 import { ProviderProductsNavigationProp } from './types';
 import { styles, MUTED } from './styles';
+import { SkeletonGrid } from '@/components/Skeleton';
 
 const GRID_GAP = 10;
 
@@ -129,9 +129,7 @@ export default function ProviderProductsScreen() {
       <ScreenHeader title={title} subtitle={isLoading ? businessName : subtitle} />
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={ACTION} />
-        </View>
+        <SkeletonGrid columns={2} count={6} />
       ) : !provider || count === 0 ? (
         <View style={styles.center}>
           <View style={styles.emptyIcon}>

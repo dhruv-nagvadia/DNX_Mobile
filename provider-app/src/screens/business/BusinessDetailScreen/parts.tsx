@@ -235,12 +235,15 @@ export function ManageTile({
   tint,
   width,
   onPress,
+  alert,
 }: {
   icon: LucideIcon;
   label: string;
   tint: Tint;
   width: number;
   onPress: () => void;
+  /** Amber dot: this section still needs the owner's attention (e.g. Hours not set). */
+  alert?: boolean;
 }) {
   return (
     <TouchableOpacity
@@ -254,6 +257,7 @@ export function ManageTile({
       <View style={styles.manageIcon}>
         <Icon size={22} color={tint.icon} strokeWidth={2} />
       </View>
+      {alert && <View style={styles.manageAlertDot} />}
       <Text style={styles.manageLabel} numberOfLines={1}>
         {label}
       </Text>

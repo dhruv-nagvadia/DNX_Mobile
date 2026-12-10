@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  ActivityIndicator,
   TouchableOpacity,
   RefreshControl,
   StyleProp,
@@ -30,6 +29,7 @@ import { Reminder } from '@/redux/api/reminder/types';
 import { useRemindersScreen } from './useRemindersScreen';
 import { ReminderCard } from './ReminderCard';
 import { COLORS, styles } from './styles';
+import { SkeletonRows } from '@/components/Skeleton';
 
 type Bar = 'red' | 'blue';
 
@@ -136,9 +136,7 @@ export default function RemindersScreen() {
       </View>
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={COLORS.link} />
-        </View>
+        <SkeletonRows count={4} />
       ) : total === 0 ? (
         <View style={styles.center}>
           <View style={styles.emptyIcon}>

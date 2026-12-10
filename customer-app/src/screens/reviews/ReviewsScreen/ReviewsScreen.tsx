@@ -1,15 +1,15 @@
 import React from 'react';
-import { View, Text, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MessageSquare, Star } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Review } from '@/redux/api/provider/types';
-import { LINK } from '@/utils/modernTheme';
 
 import { useReviewsScreen } from './useReviewsScreen';
 import { ReviewFilter } from './types';
 import { AMBER, AVATAR_TINTS, EMPTY_STAR, styles } from './styles';
+import { SkeletonList } from '@/components/Skeleton';
 
 function Stars({ value, size = 14 }: { value: number; size?: number }) {
   const filled = Math.round(value);
@@ -112,9 +112,7 @@ export default function ReviewsScreen() {
       <ScreenHeader title="Reviews" subtitle={businessName} />
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={LINK} />
-        </View>
+        <SkeletonList count={4} thumb={48} />
       ) : count === 0 ? (
         <View style={styles.center}>
           <View style={styles.emptyIcon}>

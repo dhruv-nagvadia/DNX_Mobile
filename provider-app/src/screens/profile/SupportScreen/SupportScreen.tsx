@@ -1,5 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Linking,
+  ScrollView,
+  StatusBar,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -57,7 +66,12 @@ function ContactCard({
   onPress: () => void;
 }) {
   return (
-    <TouchableOpacity style={styles.contactCard} onPress={onPress} activeOpacity={0.8} accessibilityRole="button">
+    <TouchableOpacity
+      style={styles.contactCard}
+      onPress={onPress}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+    >
       <View style={[styles.contactIcon, tint]}>{icon}</View>
       <View style={styles.contactText}>
         <Text style={styles.contactTitle}>{title}</Text>
@@ -101,7 +115,12 @@ function FaqItem({
             typeof seg === 'string' ? (
               seg
             ) : (
-              <Text key={i} style={styles.faqLink} onPress={() => onLink(seg.route)} accessibilityRole="link">
+              <Text
+                key={i}
+                style={styles.faqLink}
+                onPress={() => onLink(seg.route)}
+                accessibilityRole="link"
+              >
                 {seg.text}
               </Text>
             ),
@@ -131,7 +150,7 @@ export default function SupportScreen() {
 
   const visibleFaqs = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return FAQS.filter(f => {
+    return FAQS.filter((f) => {
       if (category !== 'all' && !f.categories.includes(category)) {
         return false;
       }
@@ -164,113 +183,119 @@ export default function SupportScreen() {
         </View>
       </View>
 
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.xl }]}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Hero */}
-        <View style={styles.hero}>
-          <GradientBackground colors={HERO_COLORS} start={HERO_START} end={HERO_END} />
-          <View style={styles.heroTop}>
-            <HelpIllustration size={80} />
-            <View style={styles.heroDivider} />
-            <View style={styles.heroText}>
-              <Text style={styles.heroTitle}>How can we help?</Text>
-              <Text style={styles.heroBody}>
-                Something wrong on a job, a payment issue, or anything else — reach us directly.
+      <KeyboardAvoidingView style={styles.root} behavior="padding">
+        <ScrollView
+          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.xl }]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Hero */}
+          <View style={styles.hero}>
+            <GradientBackground colors={HERO_COLORS} start={HERO_START} end={HERO_END} />
+            <View style={styles.heroTop}>
+              <HelpIllustration size={80} />
+              <View style={styles.heroDivider} />
+              <View style={styles.heroText}>
+                <Text style={styles.heroTitle}>How can we help?</Text>
+                <Text style={styles.heroBody}>
+                  Something wrong on a job, a payment issue, or anything else — reach us directly.
+                </Text>
+              </View>
+            </View>
+            <View style={styles.search}>
+              <Search size={20} color={Color.textSecondary} />
+              <TextInput
+                style={styles.searchInput}
+                value={query}
+                onChangeText={onSearch}
+                placeholder="Search help..."
+                placeholderTextColor={Color.textSecondary}
+                returnKeyType="search"
+                autoCorrect={false}
+              />
+            </View>
+          </View>
+
+          {/* Contact options */}
+          <ContactCard
+            icon={<Phone size={20} color={CONTACT_TINT.call.fg} />}
+            tint={styles.tintCall}
+            title="Call us"
+            details={`${SUPPORT.phoneDisplay} • ${SUPPORT_HOURS}`}
+            onPress={() => Linking.openURL(supportLinks.call)}
+          />
+          <ContactCard
+            icon={<MessageCircle size={20} color={CONTACT_TINT.whatsapp.fg} />}
+            tint={styles.tintWhatsapp}
+            title="WhatsApp us"
+            details={WHATSAPP_REPLY_TIME}
+            onPress={() => Linking.openURL(supportLinks.whatsapp)}
+          />
+          <ContactCard
+            icon={<Mail size={20} color={CONTACT_TINT.email.fg} />}
+            tint={styles.tintEmail}
+            title="Email us"
+            details={`${SUPPORT.email} • ${EMAIL_REPLY_TIME}`}
+            onPress={() => Linking.openURL(supportLinks.email)}
+          />
+
+          {/* FAQs */}
+          <View style={styles.faqCard}>
+            <Text style={styles.faqTitle}>Frequently asked questions</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.chipScroll}
+              contentContainerStyle={styles.chipRow}
+            >
+              {FAQ_CATEGORIES.map((c) => {
+                const active = c.key === category;
+                return (
+                  <TouchableOpacity
+                    key={c.key}
+                    style={[styles.chip, active && styles.chipActive]}
+                    onPress={() => setCategory(c.key)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                  >
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                      {c.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            <View style={styles.faqList}>
+              {visibleFaqs.length === 0 ? (
+                <Text style={styles.faqEmpty}>No answers match — contact us above</Text>
+              ) : (
+                visibleFaqs.map((f) => (
+                  <FaqItem
+                    key={f.id}
+                    faq={f}
+                    open={openId === f.id}
+                    onToggle={() => setOpenId((prev) => (prev === f.id ? null : f.id))}
+                    onLink={onLink}
+                  />
+                ))
+              )}
+            </View>
+          </View>
+
+          {/* Tip */}
+          <View style={styles.tipCard}>
+            <Lightbulb size={22} color={TIP_ICON} />
+            <View style={styles.tipDivider} />
+            <View style={styles.tipText}>
+              <Text style={styles.tipTitle}>Before contacting us:</Text>
+              <Text style={styles.tipBody}>
+                Keep your booking/order ID handy, e.g. {TIP_EXAMPLE_ID}.
               </Text>
             </View>
           </View>
-          <View style={styles.search}>
-            <Search size={20} color={Color.textSecondary} />
-            <TextInput
-              style={styles.searchInput}
-              value={query}
-              onChangeText={onSearch}
-              placeholder="Search help..."
-              placeholderTextColor={Color.textSecondary}
-              returnKeyType="search"
-              autoCorrect={false}
-            />
-          </View>
-        </View>
-
-        {/* Contact options */}
-        <ContactCard
-          icon={<Phone size={20} color={CONTACT_TINT.call.fg} />}
-          tint={styles.tintCall}
-          title="Call us"
-          details={`${SUPPORT.phoneDisplay} • ${SUPPORT_HOURS}`}
-          onPress={() => Linking.openURL(supportLinks.call)}
-        />
-        <ContactCard
-          icon={<MessageCircle size={20} color={CONTACT_TINT.whatsapp.fg} />}
-          tint={styles.tintWhatsapp}
-          title="WhatsApp us"
-          details={WHATSAPP_REPLY_TIME}
-          onPress={() => Linking.openURL(supportLinks.whatsapp)}
-        />
-        <ContactCard
-          icon={<Mail size={20} color={CONTACT_TINT.email.fg} />}
-          tint={styles.tintEmail}
-          title="Email us"
-          details={`${SUPPORT.email} • ${EMAIL_REPLY_TIME}`}
-          onPress={() => Linking.openURL(supportLinks.email)}
-        />
-
-        {/* FAQs */}
-        <View style={styles.faqCard}>
-          <Text style={styles.faqTitle}>Frequently asked questions</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.chipScroll}
-            contentContainerStyle={styles.chipRow}
-          >
-            {FAQ_CATEGORIES.map(c => {
-              const active = c.key === category;
-              return (
-                <TouchableOpacity
-                  key={c.key}
-                  style={[styles.chip, active && styles.chipActive]}
-                  onPress={() => setCategory(c.key)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                >
-                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{c.label}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-
-          <View style={styles.faqList}>
-            {visibleFaqs.length === 0 ? (
-              <Text style={styles.faqEmpty}>No answers match — contact us above</Text>
-            ) : (
-              visibleFaqs.map(f => (
-                <FaqItem
-                  key={f.id}
-                  faq={f}
-                  open={openId === f.id}
-                  onToggle={() => setOpenId(prev => (prev === f.id ? null : f.id))}
-                  onLink={onLink}
-                />
-              ))
-            )}
-          </View>
-        </View>
-
-        {/* Tip */}
-        <View style={styles.tipCard}>
-          <Lightbulb size={22} color={TIP_ICON} />
-          <View style={styles.tipDivider} />
-          <View style={styles.tipText}>
-            <Text style={styles.tipTitle}>Before contacting us:</Text>
-            <Text style={styles.tipBody}>Keep your booking/order ID handy, e.g. {TIP_EXAMPLE_ID}.</Text>
-          </View>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

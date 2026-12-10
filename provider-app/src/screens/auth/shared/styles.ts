@@ -13,7 +13,7 @@ export const MUTED = '#5B6478';
 const CARD_OVERLAP = 64;
 /** Logo tile on the hero; BrandMark is drawn at LOGO_MARK inside it. */
 export const LOGO_TILE = 76;
-export const LOGO_MARK = 48;
+export const LOGO_MARK = 66;
 
 /** Styles shared by Login, Register and Forgot-password. */
 export const authStyles = StyleSheet.create({

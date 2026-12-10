@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
@@ -23,7 +23,20 @@ export function useBookingSummary() {
   const { params } = useRoute<BookingSummaryRouteProp>();
 
   const { data: provider, isLoading } = useGetProviderByIdQuery({ id: params.providerId });
-  const service = provider?.services.find((s) => s.id === params.serviceId) ?? null;
+  // One or several services in this booking, in the order they were picked.
+  const services = useMemo(
+    () =>
+      params.serviceIds
+        .map((id) => provider?.services.find((s) => s.id === id))
+        .filter((s): s is NonNullable<typeof s> => !!s),
+    [params.serviceIds, provider?.services],
+  );
+  // Everything was found (a service deleted meanwhile would leave a gap).
+  const complete = services.length === params.serviceIds.length;
+  const primary = services[0] ?? null;
+  const subtotalMinor = services.reduce((sum, s) => sum + s.priceMinor, 0);
+  const totalDurationMin = services.reduce((sum, s) => sum + s.durationMin, 0);
+  const serviceName = services.map((s) => s.name).join(' + ');
 
   // Coupon applied via the dedicated Coupons screen (or a quick-apply chip).
   const appliedCoupon = useAppSelector((s) => s.coupons.applied[params.providerId]) ?? null;
@@ -32,7 +45,8 @@ export function useBookingSummary() {
 
   // On-location service — the provider travels to the customer, so an
   // address is required and a distance-based travel fee is added.
-  const needsAddress = !!service?.travelRequired;
+  const travelServices = services.filter((s) => s.travelRequired);
+  const needsAddress = travelServices.length > 0;
   const { data: addresses = [] } = useGetAddressesQuery(undefined, { skip: !needsAddress });
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
@@ -50,7 +64,6 @@ export function useBookingSummary() {
   // "They'll travel ~X km to you".
   const travelKm =
     needsAddress &&
-    service &&
     selectedAddress &&
     provider?.latitude != null &&
     provider?.longitude != null &&
@@ -64,14 +77,19 @@ export function useBookingSummary() {
         )
       : null;
 
-  const travelFeeMinor =
-    needsAddress && service
-      ? travelKm != null
-        ? service.travelBaseFeeMinor! + Math.round(service.travelPerKmMinor! * travelKm)
-        : (service.travelBaseFeeMinor ?? 0)
-      : 0;
+  // One trip covers every on-location service, so the highest single fee applies
+  // (not the sum) — the same rule the server uses.
+  const travelFeeMinor = needsAddress
+    ? Math.max(
+        ...travelServices.map((s) =>
+          travelKm != null
+            ? (s.travelBaseFeeMinor ?? 0) + Math.round((s.travelPerKmMinor ?? 0) * travelKm)
+            : (s.travelBaseFeeMinor ?? 0),
+        ),
+      )
+    : 0;
 
-  const total = (service?.priceMinor ?? 0) - (appliedCoupon?.discountMinor ?? 0) + travelFeeMinor;
+  const total = subtotalMinor - (appliedCoupon?.discountMinor ?? 0) + travelFeeMinor;
 
   const openAddressModal = useCallback(() => setAddressModalOpen(true), []);
   const closeAddressModal = useCallback(() => setAddressModalOpen(false), []);
@@ -121,7 +139,7 @@ export function useBookingSummary() {
   // this modal.
   const chooseMethod = useCallback(
     (method: PaymentMethod) => {
-      if (!provider || !service) {
+      if (!provider || !primary || !complete) {
         return;
       }
       if (isSlotExpired()) {
@@ -129,15 +147,17 @@ export function useBookingSummary() {
         return;
       }
       setMethodOpen(false);
-      navigation.replace(ROUTES.BOOKING_PROCESSING, {
+      // Pushed (not replacing this screen) so Back from the processing step lands
+      // here, on Review & pay, with everything still filled in.
+      navigation.navigate(ROUTES.BOOKING_PROCESSING, {
         providerId: provider.id,
         providerName: provider.businessName,
-        serviceId: service.id,
-        serviceName: service.name,
+        serviceIds: services.map((s) => s.id),
+        serviceName,
         startTime: params.startTime,
         method,
         couponCode: appliedCoupon?.code,
-        currency: service.currency ?? 'INR',
+        currency: primary.currency ?? 'INR',
         // The full formatted address (not just `.line`) is what gets
         // snapshotted onto the booking — it's what the provider and the
         // customer's own booking details later see, so it needs the
@@ -153,7 +173,10 @@ export function useBookingSummary() {
     },
     [
       provider,
-      service,
+      primary,
+      complete,
+      services,
+      serviceName,
       params.startTime,
       appliedCoupon,
       selectedAddress,
@@ -173,13 +196,18 @@ export function useBookingSummary() {
 
   return {
     provider,
-    service,
+    services,
+    complete,
+    serviceName,
+    subtotalMinor,
+    totalDurationMin,
     isLoading,
     startTime: params.startTime,
     total,
-    currency: service?.currency ?? 'INR',
+    currency: primary?.currency ?? 'INR',
+    // Partial payment needs the business AND every selected service to allow it.
     depositPercent:
-      (provider?.partialPayEnabled ?? true) && (service?.partialPayEnabled ?? true)
+      (provider?.partialPayEnabled ?? true) && services.every((s) => s.partialPayEnabled ?? true)
         ? provider?.depositPercent || 20
         : 0,
     appliedCoupon,

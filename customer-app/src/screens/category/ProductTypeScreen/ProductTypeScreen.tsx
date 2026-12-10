@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -11,11 +10,12 @@ import { ShoppingBag } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { StoreProductCard } from '@/components/StoreProductCard';
-import { ACTION, ModernSize } from '@/utils/modernTheme';
+import { ModernSize } from '@/utils/modernTheme';
 import { useBottomInsetStyle } from '@/hooks/useBottomInsetStyle';
 
 import { useProductTypeScreen } from './useProductTypeScreen';
 import { styles, MUTED } from './styles';
+import { SkeletonGrid } from '@/components/Skeleton';
 
 const GRID_GAP = 10;
 
@@ -50,9 +50,7 @@ export default function ProductTypeScreen() {
       <ScreenHeader title={title} subtitle={subtitle} />
 
       {isFetching && products.length === 0 ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={ACTION} />
-        </View>
+        <SkeletonGrid columns={2} count={6} />
       ) : products.length === 0 ? (
         <View style={styles.center}>
           <View style={styles.emptyIcon}>
