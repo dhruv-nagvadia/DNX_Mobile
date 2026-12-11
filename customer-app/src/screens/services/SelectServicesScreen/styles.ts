@@ -21,12 +21,8 @@ export const styles = StyleSheet.create({
     fontSize: 13.5,
     color: '#64748B',
   },
-  card: {
-    padding: 6,
-    borderRadius: 16,
-    backgroundColor: Color.white,
-    ...CARD_SHADOW,
-  },
+  // No outer card: every service row is its own bordered tile.
+  card: {},
   bar: {
     flexDirection: 'row',
     alignItems: 'center',

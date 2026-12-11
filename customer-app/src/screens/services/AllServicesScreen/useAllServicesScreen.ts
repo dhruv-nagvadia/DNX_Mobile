@@ -76,6 +76,8 @@ export function useAllServicesScreen() {
       navigation.navigate(ROUTES.PROVIDER_DETAILS, {
         providerId: s.provider.id,
         name: s.provider.businessName,
+        // Open the business with the tapped service already ticked.
+        rescheduleServiceId: s.id,
       }),
     [navigation],
   );

@@ -229,6 +229,8 @@ export function useHomeScreen() {
       navigation.navigate(ROUTES.PROVIDER_DETAILS, {
         providerId: service.provider.id,
         name: service.provider.businessName,
+        // Open the business with the tapped service already ticked.
+        rescheduleServiceId: service.id,
       });
     },
     [navigation],

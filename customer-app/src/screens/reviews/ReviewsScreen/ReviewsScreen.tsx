@@ -148,7 +148,7 @@ export default function ReviewsScreen() {
                     <View style={styles.barTrack}>
                       <View style={[styles.barFill, { width: `${pct}%` }]} />
                     </View>
-                    <Text style={styles.barPct}>{Math.round(pct)}%</Text>
+                    <Text style={styles.barPct} numberOfLines={1}>{Math.round(pct)}%</Text>
                   </View>
                 ))}
               </View>

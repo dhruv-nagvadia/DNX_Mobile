@@ -405,7 +405,9 @@ export const styles = StyleSheet.create({
     backgroundColor: BLUE,
   },
   barPct: {
-    width: 34,
+    // Wide enough for "100%" on one line; the bar track shrinks to make room.
+    minWidth: 44,
+    flexShrink: 0,
     textAlign: 'right',
     fontSize: 12,
     color: MUTED,

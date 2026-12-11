@@ -346,12 +346,8 @@ export const styles = StyleSheet.create({
   },
 
   // ── Services ────────────────────────────────────────────────────────────
-  serviceCard: {
-    padding: 6,
-    borderRadius: 16,
-    backgroundColor: Color.white,
-    ...CARD_SHADOW,
-  },
+  // No outer card: every service row is its own bordered tile.
+  serviceCard: {},
   serviceRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -708,7 +704,9 @@ export const styles = StyleSheet.create({
     backgroundColor: BLUE,
   },
   barPct: {
-    width: 34,
+    // Wide enough for "100%" on one line; the bar track shrinks to make room.
+    minWidth: 44,
+    flexShrink: 0,
     textAlign: 'right',
     fontSize: 12,
     color: MUTED,

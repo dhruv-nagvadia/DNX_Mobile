@@ -27,7 +27,7 @@ interface ServiceOptionRowProps {
   priceMinor: number;
   currency: string;
   selected: boolean;
-  /** Draws a divider above the row (every row but the first in a card). */
+  /** Leaves a gap above the row (every row but the first in a card). */
   divider?: boolean;
   /** Small "Popular" tag under the name. */
   popular?: boolean;
@@ -53,7 +53,7 @@ export function ServiceOptionRow({
 }: ServiceOptionRowProps) {
   return (
     <TouchableOpacity
-      style={[styles.row, divider && !selected && styles.divider, selected && styles.rowActive]}
+      style={[styles.row, divider && styles.rowGap, selected && styles.rowActive]}
       activeOpacity={0.85}
       disabled={readOnly}
       onPress={onPress}
@@ -94,12 +94,13 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: 'transparent',
+    borderColor: Color.border,
+    backgroundColor: Color.white,
   },
-  divider: {
-    borderTopColor: Color.border,
-    borderTopWidth: 1,
-    borderRadius: 0,
+  // Each row is its own bordered tile with a gap between, so the borders of
+  // two selected neighbours never touch or overlap.
+  rowGap: {
+    marginTop: 8,
   },
   rowActive: {
     borderColor: '#3B82F6',

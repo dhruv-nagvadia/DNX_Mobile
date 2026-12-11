@@ -469,7 +469,7 @@ export function ReviewsSection({
                 <View style={styles.barTrack}>
                   <View style={[styles.barFill, { width: `${b.pct}%` }]} />
                 </View>
-                <Text style={styles.barPct}>{b.pct}%</Text>
+                <Text style={styles.barPct} numberOfLines={1}>{b.pct}%</Text>
               </View>
             ))}
           </View>
