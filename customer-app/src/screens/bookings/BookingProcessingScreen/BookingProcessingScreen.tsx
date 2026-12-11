@@ -16,7 +16,7 @@ import {
   useVerifyPaymentMutation,
   useSyncPaymentMutation,
 } from '@/redux/api/booking/bookingApi';
-import { openRazorpayCheckout } from '@/utils/razorpayCheckout';
+import { openRazorpayCheckout, simulatedPaymentAllowed } from '@/utils/razorpayCheckout';
 import { ROUTES, RootStackParamList } from '@/navigation/routes';
 
 import { StepList } from './parts';
@@ -223,6 +223,11 @@ export default function BookingProcessingScreen() {
         }
 
         if (order.simulated) {
+          if (!simulatedPaymentAllowed()) {
+            // A hosted server must never skip the real checkout — treat it as a failed payment.
+            await failPayment(created.id);
+            return;
+          }
           const res = await simulatePayment({ bookingId: created.id }).unwrap();
           goToSuccess(
             created.id,
@@ -254,6 +259,11 @@ export default function BookingProcessingScreen() {
             razorpaySignature: result.razorpay_signature,
           }).unwrap();
           if (cancelled) {
+            return;
+          }
+          if (verified.paymentStatus !== 'PAID' && verified.paymentStatus !== 'PARTIAL') {
+            // Only a confirmed payment becomes a confirmed booking.
+            await failPayment(created.id);
             return;
           }
           goToSuccess(

@@ -1,6 +1,16 @@
 import RazorpayCheckout, { RazorpaySuccessResult } from 'react-native-razorpay';
 import { Color } from '@/utils/Theme';
 import { PaymentOrderResponse } from '@/redux/api/booking/types';
+import BASE_URL from '@/api/APIUtils';
+
+/**
+ * A "simulated" payment (no Razorpay) is a local-development shortcut. Against a hosted
+ * (https) server it is never acceptable: a misconfigured server must not be able to
+ * confirm a booking that was never paid for.
+ */
+export function simulatedPaymentAllowed(): boolean {
+  return __DEV__ || !BASE_URL.startsWith('https://');
+}
 
 // A backstop only for a genuinely stuck native layer (bad build, SDK/simulator
 // issue) — NOT for slow user interaction. Card entry + bank OTP can easily run

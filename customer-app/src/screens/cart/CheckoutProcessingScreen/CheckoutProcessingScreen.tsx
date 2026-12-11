@@ -16,7 +16,7 @@ import {
   useSyncOrderCheckoutMutation,
 } from '@/redux/api/order/orderApi';
 import type { CheckoutConfirmResult, PlacedCheckoutOrder } from '@/redux/api/order/types';
-import { openRazorpayCheckout } from '@/utils/razorpayCheckout';
+import { openRazorpayCheckout, simulatedPaymentAllowed } from '@/utils/razorpayCheckout';
 import { ROUTES, RootStackParamList } from '@/navigation/routes';
 
 import { StepList } from './parts';
@@ -195,6 +195,13 @@ export default function CheckoutProcessingScreen() {
         );
       };
 
+      if (checkout.simulated && !simulatedPaymentAllowed()) {
+        finish(
+          [],
+          groups.map((g) => g.providerName),
+        );
+        return;
+      }
       if (checkout.simulated) {
         // No live keys configured — already placed & marked paid server-side.
         settle({ orders: checkout.orders ?? [], failedStores: [] });

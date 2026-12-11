@@ -33,7 +33,7 @@ import {
   useSyncOrderPaymentMutation,
 } from '@/redux/api/order/orderApi';
 import { useGetProviderByIdQuery, useGetProviderReviewsQuery } from '@/redux/api/provider/providerApi';
-import { openRazorpayCheckout } from '@/utils/razorpayCheckout';
+import { openRazorpayCheckout, simulatedPaymentAllowed } from '@/utils/razorpayCheckout';
 import { ROUTES, RootStackParamList } from '@/navigation/routes';
 
 import {
@@ -291,6 +291,9 @@ export default function OrderDetailScreen() {
     try {
       const paymentOrder = await createOrderPaymentOrder({ orderId: order.id }).unwrap();
       if (paymentOrder.simulated) {
+        if (!simulatedPaymentAllowed()) {
+          throw new Error('Simulated payments are not allowed on this server');
+        }
         await simulateOrderPayment({ orderId: order.id }).unwrap();
         Alert.alert('Payment successful', 'This order has been marked as paid.');
         return;

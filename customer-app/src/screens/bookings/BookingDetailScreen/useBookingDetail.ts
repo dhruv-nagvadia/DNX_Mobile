@@ -15,7 +15,7 @@ import {
   useGetProviderByIdQuery,
   useGetProviderReviewsQuery,
 } from '@/redux/api/provider/providerApi';
-import { openRazorpayCheckout } from '@/utils/razorpayCheckout';
+import { openRazorpayCheckout, simulatedPaymentAllowed } from '@/utils/razorpayCheckout';
 import { ROUTES } from '@/navigation/routes';
 
 import { BookingDetailNavigationProp, BookingDetailRouteProp } from './types';
@@ -79,6 +79,9 @@ export function useBookingDetail() {
     try {
       const order = await createPaymentOrder({ bookingId: booking.id }).unwrap();
       if (order.simulated) {
+        if (!simulatedPaymentAllowed()) {
+          throw new Error('Simulated payments are not allowed on this server');
+        }
         await simulatePayment({ bookingId: booking.id }).unwrap();
         Alert.alert('Payment successful', 'Your booking is paid. The provider will confirm it shortly.');
         return;
