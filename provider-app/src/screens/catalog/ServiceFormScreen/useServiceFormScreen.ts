@@ -9,14 +9,20 @@ import { apiErrorMessage } from '@/utils/apiError';
 const EMPTY: ServiceForm = {
   name: '',
   description: '',
+  // Price and duration start empty on purpose: the provider has to set them, not inherit a default.
   price: '',
-  hours: '0',
-  minutes: '30',
+  hours: '',
+  minutes: '',
   travelRequired: false,
   travelBaseFee: '',
   travelPerKm: '',
   partialPayEnabled: false,
 };
+
+export const NAME_REQUIRED = 'Enter a service name';
+export const PRICE_REQUIRED = 'Enter the price';
+export const PRICE_POSITIVE = 'Price must be more than ₹0';
+export const DURATION_REQUIRED = 'Select how long this service takes';
 
 /** Ports `frontend/src/components/ServicesManager/useServicesManager.ts`'s form logic. */
 export function useServiceFormScreen() {
@@ -60,9 +66,10 @@ export function useServiceFormScreen() {
     const price = Number(form.price);
     const durationMin = (Number(form.hours) || 0) * 60 + (Number(form.minutes) || 0);
 
-    if (!form.name.trim()) {return setError('Enter a service name');}
-    if (!Number.isFinite(price) || price <= 0) {return setError('Enter a valid price');}
-    if (durationMin <= 0) {return setError('Enter a duration');}
+    if (!form.name.trim()) {return setError(NAME_REQUIRED);}
+    if (form.price.trim() === '' || !Number.isFinite(price)) {return setError(PRICE_REQUIRED);}
+    if (price <= 0) {return setError(PRICE_POSITIVE);}
+    if (durationMin <= 0) {return setError(DURATION_REQUIRED);}
 
     const data = {
       name: form.name.trim(),
