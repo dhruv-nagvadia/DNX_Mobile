@@ -12,7 +12,7 @@ import DEBUG_LOGGER, { ERROR } from '@/utils/DebugLogger';
 
 import { RegisterErrors, RegisterForm, RegisterScreenNavigationProp } from './types';
 import { validateRegister } from './validation';
-import { apiErrorMessage } from '@/utils/apiError';
+import { apiErrorMessage, retryOnce } from '@/utils/apiError';
 
 const FILE = 'useRegisterScreen';
 
@@ -53,12 +53,15 @@ export function useRegisterScreen() {
     }
 
     try {
-      const result = await register({
+      const payload = {
         fullName: form.fullName.trim(),
         email: form.email.trim(),
         phone: form.phone.trim() || undefined,
         password: form.password,
-      }).unwrap();
+      };
+      // If the first try times out after the server already created the account, the retry is
+      // signed straight in by the backend (same password) instead of failing with "already exists".
+      const result = await retryOnce(() => register(payload).unwrap());
 
       await AsyncStorage.setMany({
         [StorageKeys.accessToken]: result.accessToken,

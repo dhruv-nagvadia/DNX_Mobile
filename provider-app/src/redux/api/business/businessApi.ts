@@ -78,6 +78,13 @@ export const businessApi = createApi({
       invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusiness', id }, 'MyBusinesses'],
     }),
 
+    /** After a rejection: send the business back to DNX for another review. */
+    resubmitBusiness: builder.mutation<Business, string>({
+      query: (id) => ({ endpoint: endpoints.myBusinessResubmit(id), method: 'post' }),
+      transformResponse: (res: ApiEnvelope<Business>) => res.data,
+      invalidatesTags: (_r, _e, id) => [{ type: 'MyBusiness', id }, 'MyBusinesses'],
+    }),
+
     /** Reorders/removes gallery images (cover = index 0) — same endpoint as upload, just PUT + a plain array body. */
     setBusinessImages: builder.mutation<Business, { id: string; images: string[] }>({
       query: ({ id, images }) => ({ endpoint: endpoints.myBusinessImages(id), method: 'put', data: { images } }),
@@ -395,6 +402,7 @@ export const {
   useGetMyBusinessesQuery,
   useGetMyBusinessQuery,
   useUpdateBusinessMutation,
+  useResubmitBusinessMutation,
   useSetBusinessImagesMutation,
   useUploadBusinessImagesMutation,
   useDeleteBusinessMutation,

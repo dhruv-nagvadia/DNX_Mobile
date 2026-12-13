@@ -20,6 +20,7 @@ import {
   Package,
   Pencil,
   Phone,
+  RotateCcw,
   Scissors,
   ShoppingBag,
   Tag,
@@ -33,6 +34,7 @@ import { Color } from '@/utils/Theme';
 import { INK, LINK, ModernSize, PAGE_BG, TINT } from '@/utils/modernTheme';
 import { useBottomInsetStyle } from '@/hooks/useBottomInsetStyle';
 
+import { profileProgress } from '../BusinessesScreen/profile';
 import { useBusinessDetailScreen } from './useBusinessDetailScreen';
 import {
   AboutText,
@@ -75,6 +77,8 @@ export default function BusinessDetailScreen() {
     goToCoupons,
     goToReviews,
     confirmDelete,
+    resubmit,
+    resubmitting,
     goBack,
   } = useBusinessDetailScreen();
 
@@ -140,6 +144,71 @@ export default function BusinessDetailScreen() {
                   Customers cannot see this business or make {isStore ? 'orders' : 'bookings'}.
                 </Text>
               </View>
+            </View>
+          )}
+
+          {/* DNX reviews every new business before customers can see it. */}
+          {business.approvalStatus === 'PENDING' && (
+            <View style={styles.hoursBanner}>
+              <Clock size={20} color="#92400E" />
+              <View style={styles.bannerMain}>
+                <Text style={styles.hoursBannerTitle}>Waiting for DNX to review</Text>
+                <Text style={styles.bannerText}>
+                  Customers can't see this business until it's approved. Meanwhile, finish setting it up
+                  with your hours, services and photos. We'll notify you once it's reviewed.
+                </Text>
+              </View>
+            </View>
+          )}
+          {business.approvalStatus === 'REJECTED' && (
+            <View style={styles.banner}>
+              <RotateCcw size={20} color={Color.error} />
+              <View style={styles.bannerMain}>
+                <Text style={styles.bannerTitle}>DNX sent this business back</Text>
+                <Text style={styles.bannerText}>
+                  {business.rejectionReason ? `${business.rejectionReason.trim().replace(/[.!?]+$/, '')}. ` : ''}
+                  Fix this, then send it for review again. It stays hidden from customers until it's approved.
+                </Text>
+                <TouchableOpacity
+                  style={styles.resubmitBtn}
+                  onPress={resubmit}
+                  disabled={resubmitting}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel="Resubmit for review"
+                >
+                  {resubmitting ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.resubmitBtnText}>Resubmit for review</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+
+          {/* No service (or product) yet: say how complete the profile is and take them to where they add one. */}
+          {(isStore ? (business.products?.length ?? 0) === 0 : business.services.length === 0) && (
+            <View style={styles.hoursBanner}>
+              {isStore ? <Package size={20} color="#92400E" /> : <Scissors size={20} color="#92400E" />}
+              <View style={styles.bannerMain}>
+                <Text style={styles.hoursBannerTitle}>
+                  Your profile is {profileProgress(business).pct}% complete
+                </Text>
+                <Text style={styles.bannerText}>
+                  Add your first {isStore ? 'product' : 'service'}. Customers can't {isStore ? 'order' : 'book'}{' '}
+                  anything until you do.
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.hoursBannerBtn, styles.squareBtn]}
+                onPress={isStore ? goToProducts : goToServices}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                accessibilityLabel={isStore ? 'Add product' : 'Add service'}
+              >
+                <Text style={styles.hoursBannerBtnText}>{isStore ? 'Add product' : 'Add service'}</Text>
+              </TouchableOpacity>
             </View>
           )}
 

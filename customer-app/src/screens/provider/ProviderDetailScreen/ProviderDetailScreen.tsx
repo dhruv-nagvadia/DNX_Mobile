@@ -20,6 +20,7 @@ import { LINK, PAGE_BG } from '@/utils/modernTheme';
 
 import { StoreDetail } from '../StoreDetailScreen/StoreDetailScreen';
 import { useProviderDetail } from './useProviderDetail';
+import { useScrollToReviews } from './useScrollToReviews';
 import { ProviderDetailRouteProp } from './types';
 import {
   AboutCard,
@@ -116,6 +117,7 @@ function ServiceDetail() {
     goBack,
   } = useProviderDetail();
 
+  const { scrollRef, onBodyLayout, onReviewsLayout, scrollToReviews } = useScrollToReviews();
   const insets = useSafeAreaInsets();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
 
@@ -158,7 +160,11 @@ function ServiceDetail() {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={PAGE_BG} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <TopCard
           provider={provider}
           subline={subline}
@@ -176,9 +182,10 @@ function ServiceDetail() {
           onBack={goBack}
           onShare={onShare}
           onOpenImage={openGallery}
+          onPressReviews={isReschedule ? undefined : scrollToReviews}
         />
 
-        <View style={styles.body}>
+        <View style={styles.body} onLayout={onBodyLayout}>
           {/* No Call here: the business's number is only shown after a booking/order. */}
           <QuickActions onDirections={onDirections} onShare={onShare} />
           {!isReschedule && !!offer && <OfferCard offer={offer} onApply={onApplyOffer} />}
@@ -369,12 +376,14 @@ function ServiceDetail() {
             onDirections={onDirections}
           />
           {!isReschedule && (
-            <ReviewsSection
-              provider={provider}
-              reviews={reviews}
-              ratingBreakdown={ratingBreakdown}
-              onViewAll={onViewAllReviews}
-            />
+            <View onLayout={onReviewsLayout}>
+              <ReviewsSection
+                provider={provider}
+                reviews={reviews}
+                ratingBreakdown={ratingBreakdown}
+                onViewAll={onViewAllReviews}
+              />
+            </View>
           )}
         </View>
       </ScrollView>

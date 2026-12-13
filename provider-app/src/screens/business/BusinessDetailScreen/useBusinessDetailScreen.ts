@@ -5,10 +5,12 @@ import {
   useDeleteBusinessMutation,
   useGetBusinessReviewsQuery,
   useGetMyBusinessQuery,
+  useResubmitBusinessMutation,
 } from '@/redux/api/business/businessApi';
 import { Trash2 } from 'lucide-react-native';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { ROUTES } from '@/navigation/routes';
+import { apiErrorMessage } from '@/utils/apiError';
 
 import { BusinessDetailNavigationProp, BusinessDetailRouteProp } from './types';
 
@@ -22,6 +24,7 @@ export function useBusinessDetailScreen() {
 
   const { data: business, isLoading, isFetching, refetch } = useGetMyBusinessQuery(businessId);
   const [deleteBusiness, { isLoading: deleting }] = useDeleteBusinessMutation();
+  const [resubmitBusiness, { isLoading: resubmitting }] = useResubmitBusinessMutation();
   const { data: reviews = [] } = useGetBusinessReviewsQuery(businessId, { skip: !business || business.ratingCount === 0 });
 
   const recentReviews = useMemo(
@@ -36,6 +39,20 @@ export function useBusinessDetailScreen() {
   // SERVICES-ONLY: product businesses disabled for launch — restore the line below and drop the `false` one
   // const isStore = business?.type === 'STORE';
   const isStore = false; // SERVICES-ONLY
+
+  /** After a rejection: the owner has fixed what was asked and sends the business back for review. */
+  const resubmit = async () => {
+    try {
+      await resubmitBusiness(businessId).unwrap();
+      notify({
+        title: 'Sent for review',
+        message: "We'll let you know as soon as DNX has looked at it.",
+        tone: 'success',
+      });
+    } catch (err) {
+      notify({ title: 'Could not resubmit', message: apiErrorMessage(err, 'Please try again.'), tone: 'danger' });
+    }
+  };
 
   const confirmDelete = async () => {
     if (!business) {
@@ -66,6 +83,8 @@ export function useBusinessDetailScreen() {
     isLoading,
     refreshing: isFetching,
     deleting,
+    resubmit,
+    resubmitting,
     recentReviews,
     refresh: refetch,
     goToHours: () => navigation.navigate(ROUTES.BUSINESS_HOURS, { businessId }),

@@ -101,6 +101,9 @@ function TabNavigator() {
   const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
+      // Back returns to the tab you came from (e.g. Profile → My bookings → back lands on
+      // Profile). The default, 'firstRoute', jumped straight to Home.
+      backBehavior="history"
       screenOptions={{
         headerShown: false,
         tabBarButton: (props) => <TabBarButton {...props} />,

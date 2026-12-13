@@ -21,6 +21,7 @@ import {
   Command,
   Package,
   Plus,
+  RotateCcw,
   Search,
   Star,
   Store,
@@ -87,10 +88,13 @@ function BusinessCard({
   business: b,
   onOpen,
   onEdit,
+  onAddItem,
 }: {
   business: Business;
   onOpen: () => void;
   onEdit: () => void;
+  /** Opens this business's Services (or Products) screen to add the first one. */
+  onAddItem: () => void;
 }) {
   const isStore = b.type === 'STORE';
   const itemCount = isStore ? (b.products?.length ?? 0) : b.services.length;
@@ -100,12 +104,16 @@ function BusinessCard({
   const categoryName = b.subcategory?.name ?? b.category?.name;
   const { pct, pending } = profileProgress(b);
   const hoursMissing = !(b.businessHours ?? []).some((h) => h.isOpen);
+  // Nothing to book yet (and not blocked): the progress block leads straight to adding the first one.
+  const canAddFirst = itemCount === 0 && !b.isBlocked;
 
   const status = b.isBlocked
     ? { label: 'Blocked', colors: PILL.red, Icon: Ban }
-    : b.isVerified
-      ? { label: 'Verified', colors: PILL.green, Icon: Check }
-      : { label: 'Pending', colors: PILL.orange, Icon: Clock };
+    : b.approvalStatus === 'APPROVED'
+      ? { label: 'Approved', colors: PILL.green, Icon: Check }
+      : b.approvalStatus === 'REJECTED'
+        ? { label: 'Needs changes', colors: PILL.red, Icon: RotateCcw }
+        : { label: 'Waiting for review', colors: PILL.orange, Icon: Clock };
   const StatusIcon = status.Icon;
 
   return (
@@ -182,7 +190,19 @@ function BusinessCard({
 
       {pending > 0 && (
         <>
-          <View style={styles.progress}>
+          {/* With nothing to book yet, the progress block is itself the way in to add the first one. */}
+          <TouchableOpacity
+            style={[styles.progress, canAddFirst && styles.progressLink]}
+            onPress={onAddItem}
+            disabled={!canAddFirst}
+            activeOpacity={0.8}
+            accessibilityRole={canAddFirst ? 'button' : undefined}
+            accessibilityLabel={
+              canAddFirst
+                ? `Profile ${pct}% complete. Add your first ${isStore ? 'product' : 'service'}`
+                : undefined
+            }
+          >
             <View style={styles.progressRow}>
               <Text style={styles.progressText} numberOfLines={1}>
                 {pending} step{pending === 1 ? '' : 's'} left to finish your profile
@@ -192,7 +212,13 @@ function BusinessCard({
             <View style={styles.progressTrack}>
               <View style={[styles.progressFill, { width: `${pct}%` }]} />
             </View>
-          </View>
+            {canAddFirst && (
+              <View style={styles.progressCtaRow}>
+                <Text style={styles.progressCta}>Add your first {isStore ? 'product' : 'service'}</Text>
+                <ChevronRight size={14} color={PROGRESS_BLUE} strokeWidth={2.4} />
+              </View>
+            )}
+          </TouchableOpacity>
           <View style={styles.divider} />
         </>
       )}
@@ -231,6 +257,7 @@ export default function BusinessesScreen() {
     refreshing,
     refresh,
     openBusiness,
+    addItem,
     addBusiness,
     editBusiness,
   } = useBusinessesScreen();
@@ -307,19 +334,19 @@ export default function BusinessesScreen() {
 
               <View style={styles.tiles}>
                 <SummaryTile
-                  label="Verified"
+                  label="Approved"
                   value={counts.verified}
                   theme={TINT.mint}
                   icon={<CircleCheck size={20} color={TINT.mint.icon} strokeWidth={1.8} />}
                 />
                 <SummaryTile
-                  label="Pending"
+                  label="In review"
                   value={counts.pending}
                   theme={TINT.peach}
                   icon={<Clock size={20} color={TINT.peach.icon} strokeWidth={1.8} />}
                 />
                 <SummaryTile
-                  label="Blocked"
+                  label="Needs attention"
                   value={counts.blocked}
                   theme={TINT.pink}
                   icon={<TriangleAlert size={20} color={TINT.pink.icon} strokeWidth={1.8} />}
@@ -335,6 +362,7 @@ export default function BusinessesScreen() {
                     business={b}
                     onOpen={() => openBusiness(b.id)}
                     onEdit={() => editBusiness(b.id)}
+                    onAddItem={() => addItem(b.id, b.type === 'STORE')}
                   />
                 ))
               )}

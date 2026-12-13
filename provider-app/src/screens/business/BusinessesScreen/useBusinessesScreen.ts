@@ -21,9 +21,10 @@ export function useBusinessesScreen() {
     let pending = 0;
     let blocked = 0;
     for (const b of businesses) {
-      if (b.isBlocked) {
+      if (b.isBlocked || b.approvalStatus === 'REJECTED') {
+        // Both need the owner's attention: blocked by DNX, or sent back with changes to make.
         blocked += 1;
-      } else if (b.isVerified) {
+      } else if (b.approvalStatus === 'APPROVED') {
         verified += 1;
       } else {
         pending += 1;
@@ -59,6 +60,11 @@ export function useBusinessesScreen() {
     navigation.navigate(ROUTES.BUSINESS_CREATE);
   };
 
+  /** Opens the screen where a business's first service (or product) is added. */
+  const addItem = (businessId: string, isStore: boolean) => {
+    navigation.navigate(isStore ? ROUTES.PRODUCTS : ROUTES.SERVICES, { businessId });
+  };
+
   const editBusiness = (businessId: string) => {
     navigation.navigate(ROUTES.BUSINESS_EDIT, { businessId });
   };
@@ -75,6 +81,7 @@ export function useBusinessesScreen() {
     refreshing: isFetching,
     refresh: refetch,
     openBusiness,
+    addItem,
     addBusiness,
     editBusiness,
   };

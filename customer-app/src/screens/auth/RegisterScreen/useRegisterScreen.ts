@@ -10,7 +10,7 @@ import { setTokenCache } from '@/api/apiConfigs';
 import { StorageKeys } from '@/utils/Constants';
 import { ROUTES } from '@/navigation/routes';
 import DEBUG_LOGGER, { ERROR } from '@/utils/DebugLogger';
-import { apiErrorMessage } from '@/utils/apiError';
+import { apiErrorMessage, retryOnce } from '@/utils/apiError';
 import { lookupByPincode } from '@/utils/locationApi';
 
 import { RegisterErrors, RegisterForm, RegisterScreenNavigationProp } from './types';
@@ -98,7 +98,7 @@ export function useRegisterScreen() {
 
     try {
       // No role sent → backend defaults to USER (customer).
-      const result = await registerUser({
+      const payload = {
         fullName: form.fullName.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
@@ -106,7 +106,10 @@ export function useRegisterScreen() {
         city: pincodeLocation.city,
         state: pincodeLocation.state,
         password: form.password,
-      }).unwrap();
+      };
+      // If the first try times out after the server already created the account, the retry is
+      // signed straight in by the backend (same password) instead of failing with "already exists".
+      const result = await retryOnce(() => registerUser(payload).unwrap());
 
       await AsyncStorage.setMany({
         [StorageKeys.accessToken]: result.accessToken,
@@ -143,7 +146,7 @@ export function useRegisterScreen() {
         );
         return;
       }
-      setServerError('Something went wrong while creating your account. Please try again.');
+      setServerError(apiErrorMessage(err, 'Something went wrong while creating your account. Please try again.'));
     }
   }, [form, pincodeLocation, registerUser, dispatch]);
 

@@ -97,6 +97,7 @@ export const endpoints = {
   // My businesses
   myBusinesses: '/provider/businesses',
   myBusinessById: (id: string) => `/provider/businesses/${id}`,
+  myBusinessResubmit: (id: string) => `/provider/businesses/${id}/resubmit`,
   myBusinessImages: (id: string) => `/provider/businesses/${id}/images`,
   myBusinessHours: (id: string) => `/provider/businesses/${id}/hours`,
   myBusinessDateHours: (id: string) => `/provider/businesses/${id}/date-hours`,

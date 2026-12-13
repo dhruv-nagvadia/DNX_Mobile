@@ -188,7 +188,7 @@ export function useBusinessCreateScreen() {
       });
       return;
     }
-    const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: remaining, quality: 0.8 });
+    const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: remaining, quality: 0.8, maxWidth: 1600, maxHeight: 1600 });
     if (result.didCancel || !result.assets?.length) {
       return;
     }

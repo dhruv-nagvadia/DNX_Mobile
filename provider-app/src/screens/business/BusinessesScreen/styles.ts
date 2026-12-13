@@ -237,6 +237,26 @@ export const styles = StyleSheet.create({
   progress: {
     gap: Spacing.sm,
   },
+  // The progress block when it is also the "add your first service" button: a tinted, tappable card.
+  progressLink: {
+    gap: 4,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: '#FFF6E0',
+    borderWidth: 1,
+    borderColor: '#F6DFA6',
+  },
+  progressCtaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  progressCta: {
+    fontSize: 13,
+    fontWeight: FontWeight.bold,
+    color: PROGRESS_BLUE,
+  },
   progressRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -54,12 +54,21 @@ export function DoneView({ business, isStore, onCatalog, onHours, onPhotos }: Do
         </View>
       </View>
 
-      <Text style={styles.doneTitle}>{business.businessName} is ready!</Text>
+      <Text style={styles.doneTitle}>
+        {business.approvalStatus === 'APPROVED'
+          ? `${business.businessName} is ready!`
+          : `${business.businessName} is submitted!`}
+      </Text>
       <Pill
-        label={business.isVerified ? 'Verified' : 'Verification pending'}
-        colors={business.isVerified ? PILL.green : PILL.orange}
+        label={business.approvalStatus === 'APPROVED' ? 'Approved' : 'Waiting for review'}
+        colors={business.approvalStatus === 'APPROVED' ? PILL.green : PILL.orange}
         style={styles.statusPill}
       />
+      {business.approvalStatus !== 'APPROVED' && (
+        <Text style={styles.doneSub}>
+          DNX reviews every new business before customers can see it. We'll notify you as soon as it's approved.
+        </Text>
+      )}
       <Text style={styles.doneSub}>
         Finish these to start getting {isStore ? 'orders' : 'bookings'}.
       </Text>

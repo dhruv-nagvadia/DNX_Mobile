@@ -262,11 +262,31 @@ export const styles = StyleSheet.create({
     fontWeight: FontWeight.bold,
     color: '#92400E',
   },
+  resubmitBtn: {
+    alignSelf: 'flex-start',
+    minWidth: 150,
+    minHeight: 36,
+    marginTop: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 999,
+    backgroundColor: Color.error,
+  },
+  resubmitBtnText: {
+    fontSize: 13,
+    fontWeight: FontWeight.bold,
+    color: '#FFFFFF',
+  },
   hoursBannerBtn: {
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 999,
     backgroundColor: '#92400E',
+  },
+  squareBtn: {
+    borderRadius: 8,
   },
   hoursBannerBtnText: {
     fontSize: 13,

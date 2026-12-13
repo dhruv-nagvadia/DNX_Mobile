@@ -69,9 +69,19 @@ interface TopCardProps {
   onBack: () => void;
   onShare: () => void;
   onOpenImage: (index: number) => void;
+  /** Tapping the rating / reviews chips scrolls to the Reviews section. */
+  onPressReviews?: () => void;
 }
 
-export function TopCard({ provider, subline, strip, onBack, onShare, onOpenImage }: TopCardProps) {
+export function TopCard({
+  provider,
+  subline,
+  strip,
+  onBack,
+  onShare,
+  onOpenImage,
+  onPressReviews,
+}: TopCardProps) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const heroW = width - ModernSize.gutter * 2;
@@ -88,6 +98,8 @@ export function TopCard({ provider, subline, strip, onBack, onShare, onOpenImage
       ? null
       : `${provider.distanceKm < 10 ? provider.distanceKm.toFixed(1) : Math.round(provider.distanceKm)} km`;
   const fallbackPhoto = provider.subcategory?.imageUrl || provider.category.imageUrl;
+  // Nothing to scroll to until the business has at least one review.
+  const goToReviews = !!onPressReviews && provider.ratingCount > 0;
 
   return (
     <View style={[styles.topCard, { marginTop: insets.top + 8 }]}>
@@ -168,10 +180,17 @@ export function TopCard({ provider, subline, strip, onBack, onShare, onOpenImage
               <BadgeCheck size={22} color="#FFFFFF" fill="#2563EB" strokeWidth={2} />
             )}
           </View>
-          <View style={styles.ratingPill}>
+          <TouchableOpacity
+            style={styles.ratingPill}
+            onPress={onPressReviews}
+            disabled={!goToReviews}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="See reviews"
+          >
             <Star size={16} color={AMBER} fill={AMBER} />
             <Text style={styles.ratingPillText}>{provider.ratingAvg.toFixed(1)}</Text>
-          </View>
+          </TouchableOpacity>
         </View>
         {!!subline && (
           <Text style={styles.subline} numberOfLines={1}>
@@ -198,13 +217,20 @@ export function TopCard({ provider, subline, strip, onBack, onShare, onOpenImage
               <Text style={styles.infoChipText}>{dist}</Text>
             </View>
           )}
-          <View style={styles.infoChip}>
+          <TouchableOpacity
+            style={styles.infoChip}
+            onPress={onPressReviews}
+            disabled={!goToReviews}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="See reviews"
+          >
             <MessageSquare size={14} color={INK_ICON} strokeWidth={2} />
             <Text style={styles.infoChipText}>
               {provider.ratingCount.toLocaleString('en-IN')}{' '}
               {provider.ratingCount === 1 ? 'review' : 'reviews'}
             </Text>
-          </View>
+          </TouchableOpacity>
         </ScrollView>
 
         {!!strip && (

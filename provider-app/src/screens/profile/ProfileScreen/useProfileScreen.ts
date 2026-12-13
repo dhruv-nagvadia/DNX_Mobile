@@ -149,6 +149,8 @@ export function useProfileScreen() {
       mediaType: 'photo',
       selectionLimit: 1,
       quality: 0.8,
+      maxWidth: 800,
+      maxHeight: 800,
     });
     const asset = result.assets?.[0];
     if (result.didCancel || !asset?.uri) {

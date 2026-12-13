@@ -32,6 +32,7 @@ import {
   TopCard,
 } from '../ProviderDetailScreen/parts';
 import { useBusinessExtras } from '../ProviderDetailScreen/useBusinessExtras';
+import { useScrollToReviews } from '../ProviderDetailScreen/useScrollToReviews';
 import { styles as ds } from '../ProviderDetailScreen/styles';
 import { styles } from './styles';
 
@@ -71,6 +72,7 @@ export function StoreDetail({ provider }: { provider: Provider }) {
   const { data: reviews = [] } = useGetProviderReviewsQuery(provider.id);
   const { offer, ratingBreakdown, hoursRows, address, onDirections, onShare } =
     useBusinessExtras(provider, reviews, 'ORDER');
+  const { scrollRef, onBodyLayout, onReviewsLayout, scrollToReviews } = useScrollToReviews();
   const [query, setQuery] = useState('');
 
   const contentW = width - ModernSize.gutter * 2;
@@ -227,6 +229,7 @@ export function StoreDetail({ provider }: { provider: Provider }) {
     <View style={ds.container}>
       <StatusBar barStyle="dark-content" backgroundColor={PAGE_BG} />
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[ds.content, barItems.length > 0 && styles.contentWithBar]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -243,9 +246,10 @@ export function StoreDetail({ provider }: { provider: Provider }) {
           onOpenImage={(i) =>
             navigation.navigate(ROUTES.GALLERY, { images: provider.images, index: i })
           }
+          onPressReviews={scrollToReviews}
         />
 
-        <View style={ds.body}>
+        <View style={ds.body} onLayout={onBodyLayout}>
           {/* No Call here: the business's number is only shown after a booking/order. */}
           <QuickActions onDirections={onDirections} onShare={onShare} />
           {!!offer && <OfferCard offer={offer} onApply={onApplyOffer} />}
@@ -377,18 +381,20 @@ export function StoreDetail({ provider }: { provider: Provider }) {
               text: 'Pick up your order here',
             }}
           />
-          <ReviewsSection
-            provider={provider}
-            reviews={reviews}
-            ratingBreakdown={ratingBreakdown}
-            preview={1}
-            onViewAll={() =>
-              navigation.navigate(ROUTES.REVIEWS, {
-                providerId: provider.id,
-                businessName: provider.businessName,
-              })
-            }
-          />
+          <View onLayout={onReviewsLayout}>
+            <ReviewsSection
+              provider={provider}
+              reviews={reviews}
+              ratingBreakdown={ratingBreakdown}
+              preview={1}
+              onViewAll={() =>
+                navigation.navigate(ROUTES.REVIEWS, {
+                  providerId: provider.id,
+                  businessName: provider.businessName,
+                })
+              }
+            />
+          </View>
         </View>
       </ScrollView>
 

@@ -21,6 +21,10 @@ export const CATEGORY_LABEL: Record<NotificationCategory, string> = {
 export function categoryOf(n: AppNotification): NotificationCategory {
   const type = (n.type ?? '').toUpperCase();
   const title = (n.title ?? '').toLowerCase();
+  // "Your business was approved / needs changes" — not a customer review, despite the name.
+  if (type.startsWith('BUSINESS')) {
+    return 'generic';
+  }
   if (type.includes('STOCK') || title.includes('stock')) {
     return 'stock';
   }
