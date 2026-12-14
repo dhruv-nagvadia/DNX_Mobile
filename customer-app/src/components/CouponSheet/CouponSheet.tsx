@@ -1,5 +1,12 @@
 import React from 'react';
-import { Modal, View, Text, TouchableOpacity } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  StyleSheet,
+  View,
+  Text,
+  TouchableOpacity,
+} from 'react-native';
 
 import { CouponList } from './CouponList';
 import { styles } from './styles';
@@ -34,23 +41,33 @@ export function CouponSheet({
 }: CouponSheetProps) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={applying ? undefined : onClose}>
-        <TouchableOpacity style={styles.sheet} activeOpacity={1}>
-          <View style={styles.handle} />
-          <Text style={styles.title}>Offers for you</Text>
-          <Text style={styles.subtitle}>Total {money(subtotalMinor, currency)}</Text>
+      {/* A Modal is its own window, so it has to lift above the keyboard itself (the coupon
+          code field would otherwise sit behind it). */}
+      <KeyboardAvoidingView style={fill.flex} behavior="padding">
+        <TouchableOpacity
+          style={styles.overlay}
+          activeOpacity={1}
+          onPress={applying ? undefined : onClose}
+        >
+          <TouchableOpacity style={styles.sheet} activeOpacity={1}>
+            <View style={styles.handle} />
+            <Text style={styles.title}>Offers for you</Text>
+            <Text style={styles.subtitle}>Total {money(subtotalMinor, currency)}</Text>
 
-          <CouponList
-            providerId={providerId}
-            subtotalMinor={subtotalMinor}
-            currency={currency}
-            onApply={onApply}
-            applying={applying}
-            error={error}
-            active={visible}
-          />
+            <CouponList
+              providerId={providerId}
+              subtotalMinor={subtotalMinor}
+              currency={currency}
+              onApply={onApply}
+              applying={applying}
+              error={error}
+              active={visible}
+            />
+          </TouchableOpacity>
         </TouchableOpacity>
-      </TouchableOpacity>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
+
+const fill = StyleSheet.create({ flex: { flex: 1 } });

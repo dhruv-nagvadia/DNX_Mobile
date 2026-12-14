@@ -22,7 +22,7 @@ async function requestLocationPermission(): Promise<boolean> {
   try {
     const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION, {
       title: 'Location permission',
-      message: 'DNX uses your location to pin your business on the map so customers can find you.',
+      message: 'Saral uses your location to pin your business on the map so customers can find you.',
       buttonPositive: 'Allow',
       buttonNegative: 'Not now',
     });

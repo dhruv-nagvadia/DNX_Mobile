@@ -12,7 +12,7 @@ export const SLIDES: Slide[] = [
     key: 'assistant',
     title: 'Just ask, and',
     accentTail: 'it’s handled.',
-    body: 'Say what you need in plain words. DNX finds the provider, checks availability, books the slot and pays.',
+    body: 'Say what you need in plain words. Saral finds the provider, checks availability, books the slot and pays.',
   },
   {
     key: 'organised',

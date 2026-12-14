@@ -150,7 +150,7 @@ function PayoutRow({
           {toYou ? <ArrowDown size={20} color={PILL.green.fg} /> : <ArrowUp size={20} color={COMMISSION_ORANGE} />}
         </View>
         <View style={styles.listMain}>
-          <Text style={styles.listTitle}>{toYou ? 'DNX paid you' : 'You paid DNX'}</Text>
+          <Text style={styles.listTitle}>{toYou ? 'Saral paid you' : 'You paid Saral'}</Text>
           <Text style={styles.listMeta} numberOfLines={1}>
             {meta}
           </Text>
@@ -254,7 +254,7 @@ export default function EarningsScreen() {
           <View style={styles.balanceLeft}>
             <View style={[styles.balanceChip, !owesYou && styles.balanceChipOwe]}>
               <Text style={[styles.balanceChipText, !owesYou && styles.balanceChipTextOwe]}>
-                {owesYou ? 'DNX owes you' : 'You owe DNX'}
+                {owesYou ? 'Saral owes you' : 'You owe Saral'}
               </Text>
             </View>
             <Text style={styles.balanceValue} numberOfLines={1} adjustsFontSizeToFit>
@@ -263,7 +263,7 @@ export default function EarningsScreen() {
             <View style={styles.manualPill}>
               <CircleCheck size={14} color={PILL.green.fg} />
               <Text style={styles.manualPillText} numberOfLines={1} adjustsFontSizeToFit>
-                {owesYou ? 'Paid out manually by DNX' : 'Settled manually with DNX'}
+                {owesYou ? 'Paid out manually by Saral' : 'Settled manually with Saral'}
               </Text>
             </View>
           </View>
@@ -309,7 +309,7 @@ export default function EarningsScreen() {
                 </View>
                 <View style={styles.breakdownRow}>
                   <Text style={styles.breakdownLabel} numberOfLines={1}>
-                    + You paid DNX
+                    + You paid Saral
                   </Text>
                   <Text style={styles.breakdownValue}>{formatMoney(balance.receivedMinor)}</Text>
                 </View>
@@ -509,7 +509,7 @@ export default function EarningsScreen() {
             <Text style={styles.cardTitle}>Payouts & settlements</Text>
           </View>
           {payouts.length === 0 ? (
-            <Text style={styles.emptyText}>No payouts yet — DNX settles your balance manually.</Text>
+            <Text style={styles.emptyText}>No payouts yet — Saral settles your balance manually.</Text>
           ) : (
             payouts.map((p, i) => (
               <PayoutRow
@@ -551,7 +551,7 @@ export default function EarningsScreen() {
           )}
           <View style={styles.headerText}>
             <Text style={styles.title}>Earnings</Text>
-            <Text style={styles.subtitle}>After DNX's commission and online payment fees</Text>
+            <Text style={styles.subtitle}>After Saral's commission and online payment fees</Text>
           </View>
           <TouchableOpacity
             style={styles.bellBtn}

@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontWeight } from '@/utils/Theme';
 
 /** Per-app copy — the only thing that differs between the customer and provider splash. */
-const TITLE = 'DNX Provider';
-const TAGLINE = 'Grow your business with DNX';
+const TITLE = 'Saral Business';
+const TAGLINE = 'Grow your business with Saral';
 const FOOTER = 'Business Partner App';
 
 /** The splash never disappears faster than this, even when the session restores instantly. */

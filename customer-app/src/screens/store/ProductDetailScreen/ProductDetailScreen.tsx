@@ -247,7 +247,7 @@ export default function ProductDetailScreen() {
 
   const onShare = () =>
     Share.share({
-      message: `${product.name} — ${formatMoney(finalPrice, product.currency)} / ${pack} at ${provider.businessName} on DNX.`,
+      message: `${product.name} — ${formatMoney(finalPrice, product.currency)} / ${pack} at ${provider.businessName} on Saral.`,
     }).catch(() => undefined);
 
   const shownReviews = showAllReviews ? reviews : reviews.slice(0, REVIEWS_PREVIEW);

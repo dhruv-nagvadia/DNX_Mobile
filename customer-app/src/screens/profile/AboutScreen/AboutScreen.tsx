@@ -17,6 +17,7 @@ import {
 
 import { GradientBackground } from '@/components/GradientBackground';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { BrandMark } from '@/screens/auth/shared/BrandMark';
 import { AppConfig } from '@/utils/Constants';
 import { PILL, PillColors } from '@/utils/modernTheme';
 import { ROUTES, RootStackParamList } from '@/navigation/routes';
@@ -71,7 +72,7 @@ export default function AboutScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="About DNX" />
+      <ScreenHeader title="About Saral" />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
         showsVerticalScrollIndicator={false}
@@ -79,21 +80,21 @@ export default function AboutScreen() {
         {/* Brand card */}
         <View style={styles.brandCard}>
           <GradientBackground colors={BRAND_GRADIENT} />
-          <View style={styles.logo} accessibilityLabel="DNX logo">
-            <Text style={styles.logoText}>D</Text>
+          <View style={styles.logo} accessibilityLabel="Saral logo">
+            <BrandMark size={72} />
           </View>
-          <Text style={styles.appName}>DNX</Text>
+          <Text style={styles.appName}>Saral</Text>
           <Text style={styles.tagline}>Every local service and store, in one app</Text>
           <View style={styles.versionPill}>
             <Text style={styles.versionText}>Version {AppConfig.version}</Text>
           </View>
         </View>
 
-        {/* What DNX does */}
-        <Text style={styles.sectionLabel}>What DNX does</Text>
+        {/* What Saral does */}
+        <Text style={styles.sectionLabel}>What Saral does</Text>
         <View style={styles.card}>
           <Text style={styles.blurb}>
-            DNX brings every local service and store into one app — book appointments, order from
+            Saral brings every local service and store into one app — book appointments, order from
             nearby shops, and keep track of it all in one place.
           </Text>
           <View style={styles.highlights}>
@@ -145,7 +146,7 @@ export default function AboutScreen() {
             <Heart size={14} color={HEART} fill={HEART} />
             <Text style={styles.footerText}>in India</Text>
           </View>
-          <Text style={styles.footerMeta}>DNX • v{AppConfig.version}</Text>
+          <Text style={styles.footerMeta}>Saral • v{AppConfig.version}</Text>
         </View>
       </ScrollView>
     </View>

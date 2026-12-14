@@ -93,7 +93,7 @@ export function AuthLegalRow({ agreement = false }: { agreement?: boolean }) {
   return (
     <View>
       {agreement && (
-        <Text style={styles.legalAgree}>By creating an account, you agree to the DNX</Text>
+        <Text style={styles.legalAgree}>By creating an account, you agree to the Saral</Text>
       )}
       <View style={[styles.legalRow, agreement && styles.legalRowAgree]}>
         {LEGAL_LINKS.map((l, i) => (

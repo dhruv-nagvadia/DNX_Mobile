@@ -106,6 +106,7 @@ function TabNavigator() {
       backBehavior="history"
       screenOptions={{
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         tabBarButton: (props) => <TabBarButton {...props} />,
         tabBarActiveTintColor: LINK,
         tabBarInactiveTintColor: Color.textSecondary,

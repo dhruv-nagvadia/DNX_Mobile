@@ -46,7 +46,7 @@ export function useBusinessDetailScreen() {
       await resubmitBusiness(businessId).unwrap();
       notify({
         title: 'Sent for review',
-        message: "We'll let you know as soon as DNX has looked at it.",
+        message: "We'll let you know as soon as Saral has looked at it.",
         tone: 'success',
       });
     } catch (err) {

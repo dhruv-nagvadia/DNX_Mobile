@@ -39,7 +39,7 @@ export default function LoginScreen() {
       footer={
         <>
           <AuthSwitchRow
-            prompt="New to DNX?"
+            prompt="New to Saral?"
             linkText="Create an account"
             onPress={goToRegister}
             disabled={isLoading}

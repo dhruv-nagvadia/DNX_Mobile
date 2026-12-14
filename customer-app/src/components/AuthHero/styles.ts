@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Color, FontSize, FontWeight, Radius, Spacing } from '@/utils/Theme';
+import { Color, FontSize, FontWeight, Spacing } from '@/utils/Theme';
 
 export const styles = StyleSheet.create({
   hero: {
@@ -42,19 +42,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm + 2,
     marginBottom: Spacing.md,
-  },
-  mark: {
-    width: 34,
-    height: 34,
-    borderRadius: Radius.md,
-    backgroundColor: Color.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  markText: {
-    color: Color.ink,
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.extrabold,
   },
   wordmark: {
     color: Color.onDark,

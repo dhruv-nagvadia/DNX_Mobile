@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react-native';
 
 import { Color } from '@/utils/Theme';
 import { PAGE_BG } from '@/utils/modernTheme';
+import { BrandMark } from '@/screens/auth/shared/BrandMark';
 
 import { SlideVisual } from './SlideVisual';
 import { useOnboardingScreen } from './useOnboardingScreen';
@@ -23,11 +24,9 @@ export default function OnboardingScreen() {
       <StatusBar barStyle="dark-content" backgroundColor={PAGE_BG} />
 
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <View style={styles.logoRow} accessible accessibilityLabel="DNX">
-          <View style={styles.mark}>
-            <Text style={styles.markText}>D</Text>
-          </View>
-          <Text style={styles.wordmark}>DNX</Text>
+        <View style={styles.logoRow} accessible accessibilityLabel="Saral">
+          <BrandMark size={32} />
+          <Text style={styles.wordmark}>Saral</Text>
         </View>
 
         {!isLast && (

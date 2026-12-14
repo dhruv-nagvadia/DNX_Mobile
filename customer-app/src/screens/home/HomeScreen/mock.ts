@@ -34,7 +34,7 @@ export const HERO_BANNERS: HeroBanner[] = [
     id: 'h3',
     image: Images.bannerVerifiedPros,
     headline: 'Verified businesses\nyou can trust',
-    subtitle: 'Every provider on DNX is reviewed & verified.',
+    subtitle: 'Every provider on Saral is reviewed & verified.',
     textPosition: 'left',
     textTone: 'dark',
   },

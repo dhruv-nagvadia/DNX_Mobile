@@ -2,7 +2,6 @@ import { StyleSheet } from 'react-native';
 
 import { Color, FontWeight } from '@/utils/Theme';
 import {
-  ACTION,
   CARD_SHADOW,
   INK,
   LINK,
@@ -40,17 +39,7 @@ export const styles = StyleSheet.create({
   logo: {
     width: 72,
     height: 72,
-    borderRadius: 20,
     marginBottom: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: ACTION,
-    ...CARD_SHADOW,
-  },
-  logoText: {
-    fontSize: 36,
-    fontWeight: FontWeight.extrabold,
-    color: Color.white,
   },
   appName: {
     fontSize: ModernType.largeTitle,

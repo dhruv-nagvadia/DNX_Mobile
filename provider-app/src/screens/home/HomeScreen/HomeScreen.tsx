@@ -226,7 +226,7 @@ export default function HomeScreen() {
             <Image source={{ uri: currentUser.avatarUrl }} style={styles.avatarImage} />
           ) : (
             <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{initialsOf(currentUser?.fullName ?? 'DNX')}</Text>
+              <Text style={styles.avatarText}>{initialsOf(currentUser?.fullName ?? 'Saral')}</Text>
             </View>
           )}
           <View style={styles.headerText}>

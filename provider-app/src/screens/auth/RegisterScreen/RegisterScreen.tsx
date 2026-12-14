@@ -46,7 +46,7 @@ export default function RegisterScreen() {
       }
     >
       <Text style={authStyles.heading}>Create your account</Text>
-      <Text style={authStyles.subheading}>Start managing your business on DNX</Text>
+      <Text style={authStyles.subheading}>Start managing your business on Saral</Text>
 
       {!!serverError && <AuthBanner message={serverError} />}
 

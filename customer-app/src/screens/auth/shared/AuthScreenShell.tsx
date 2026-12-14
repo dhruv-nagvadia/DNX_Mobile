@@ -19,7 +19,7 @@ import { HERO_NAVY, LOGO_MARK, authStyles as styles } from './styles';
 interface AuthScreenShellProps {
   /** Line under the hero title. */
   subtitle: string;
-  /** Hero title. Defaults to "DNX". */
+  /** Hero title. Defaults to "Saral". */
   title?: string;
   /** Show a back arrow in the hero (only when there's a screen to go back to). */
   showBack?: boolean;
@@ -37,7 +37,7 @@ interface AuthScreenShellProps {
  */
 export function AuthScreenShell({
   subtitle,
-  title = 'DNX',
+  title = 'Saral',
   showBack = false,
   onBack,
   children,

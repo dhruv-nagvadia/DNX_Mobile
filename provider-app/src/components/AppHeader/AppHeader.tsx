@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronLeft } from 'lucide-react-native';
 
 import { Color } from '@/utils/Theme';
 import { INK, PAGE_BG } from '@/utils/modernTheme';
+import { BrandMark } from '@/screens/auth/shared/BrandMark';
 
 import { AppHeaderProps } from './types';
 import { styles } from './styles';
@@ -46,7 +47,7 @@ export function AppHeader({
 
       {logo ? (
         <View style={styles.logoMark}>
-          <Text style={styles.logoMarkText}>D</Text>
+          <BrandMark size={36} />
         </View>
       ) : canShowBack ? (
         <TouchableOpacity

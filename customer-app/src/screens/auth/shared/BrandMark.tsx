@@ -9,7 +9,7 @@ interface BrandMarkProps {
 
 const LOGO = require('../../../../assets/brand/logo-mark.png');
 
-/** DNX logo mark: the navy "D" app icon. */
+/** Saral logo mark: the navy "D" app icon. */
 export function BrandMark({ size = 56 }: BrandMarkProps) {
   return (
     <Image

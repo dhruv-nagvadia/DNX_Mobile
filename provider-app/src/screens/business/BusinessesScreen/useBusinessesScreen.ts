@@ -22,7 +22,7 @@ export function useBusinessesScreen() {
     let blocked = 0;
     for (const b of businesses) {
       if (b.isBlocked || b.approvalStatus === 'REJECTED') {
-        // Both need the owner's attention: blocked by DNX, or sent back with changes to make.
+        // Both need the owner's attention: blocked by Saral, or sent back with changes to make.
         blocked += 1;
       } else if (b.approvalStatus === 'APPROVED') {
         verified += 1;

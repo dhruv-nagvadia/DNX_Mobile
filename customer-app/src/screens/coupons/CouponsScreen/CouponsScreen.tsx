@@ -40,7 +40,7 @@ function appliesTo(c: StoreCoupon, source: CouponRow['source']): string {
   if (c.scope === 'PRODUCT') {
     return `On ${c.productName ?? 'one product'}`;
   }
-  return source === 'PLATFORM' ? 'On your whole order · DNX offer' : 'On your whole order';
+  return source === 'PLATFORM' ? 'On your whole order · Saral offer' : 'On your whole order';
 }
 
 interface CouponCardProps {

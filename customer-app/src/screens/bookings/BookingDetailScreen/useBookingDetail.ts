@@ -171,7 +171,7 @@ export function useBookingDetail() {
       hour12: true,
     });
     Share.share({
-      message: `${booking.service.name} at ${booking.provider.businessName} — ${when}\nBooking #${bookingRef(booking.id)} on DNX.`,
+      message: `${booking.service.name} at ${booking.provider.businessName} — ${when}\nBooking #${bookingRef(booking.id)} on Saral.`,
     }).catch(() => undefined);
   }, [booking]);
 

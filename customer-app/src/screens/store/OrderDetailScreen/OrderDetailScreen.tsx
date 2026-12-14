@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   Alert,
   Linking,
+  KeyboardAvoidingView,
   Modal,
   TextInput,
   AppState,
@@ -32,7 +33,10 @@ import {
   useVerifyOrderPaymentMutation,
   useSyncOrderPaymentMutation,
 } from '@/redux/api/order/orderApi';
-import { useGetProviderByIdQuery, useGetProviderReviewsQuery } from '@/redux/api/provider/providerApi';
+import {
+  useGetProviderByIdQuery,
+  useGetProviderReviewsQuery,
+} from '@/redux/api/provider/providerApi';
 import { openRazorpayCheckout, simulatedPaymentAllowed } from '@/utils/razorpayCheckout';
 import { ROUTES, RootStackParamList } from '@/navigation/routes';
 
@@ -95,7 +99,9 @@ export default function OrderDetailScreen() {
   // On returning to the app (e.g. from the Razorpay page), reconcile the payment.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
-      if (s !== 'active') {return;}
+      if (s !== 'active') {
+        return;
+      }
       if (awaitingPayment.current) {
         syncOrderPayment({ orderId: params.orderId }).catch(() => {});
       }
@@ -150,7 +156,9 @@ export default function OrderDetailScreen() {
   const due = Math.max(0, order.amountMinor - order.amountPaidMinor);
   const canCancel = order.status === 'PENDING' || order.status === 'CONFIRMED';
   const canReview = order.status === 'COMPLETED' && !order.review;
-  const reviewDetail = order.review ? storeReviews.find((r) => r.id === order.review?.id) : undefined;
+  const reviewDetail = order.review
+    ? storeReviews.find((r) => r.id === order.review?.id)
+    : undefined;
 
   const address = liveProvider
     ? [
@@ -211,7 +219,9 @@ export default function OrderDetailScreen() {
   const closeProductReview = () => setProductTarget(null);
 
   const submitProductReview = async () => {
-    if (!productTarget) {return;}
+    if (!productTarget) {
+      return;
+    }
     try {
       await createProductReview({
         orderId: order.id,
@@ -226,7 +236,9 @@ export default function OrderDetailScreen() {
   };
 
   const submitStoreReview = async () => {
-    if (!canReview) {return;}
+    if (!canReview) {
+      return;
+    }
     if (storeRating < 1) {
       Alert.alert('Pick a rating', 'Tap the stars to rate this store.');
       return;
@@ -252,7 +264,8 @@ export default function OrderDetailScreen() {
       .filter((i) => i.unlimitedStock)
       .reduce((s, i) => s + lineTotal(i), 0);
     const orderTotal = order.items.reduce((s, i) => s + lineTotal(i), 0);
-    const alreadyStarted = order.status === 'CONFIRMED' && order.amountPaidMinor > 0 && madeToOrderTotal > 0;
+    const alreadyStarted =
+      order.status === 'CONFIRMED' && order.amountPaidMinor > 0 && madeToOrderTotal > 0;
     const fullyForfeits = alreadyStarted && madeToOrderTotal >= orderTotal;
 
     const message = !alreadyStarted
@@ -301,7 +314,9 @@ export default function OrderDetailScreen() {
 
       awaitingPayment.current = true;
       const result = await openRazorpayCheckout(paymentOrder);
-      if (!result) {return;} // user dismissed the checkout sheet
+      if (!result) {
+        return;
+      } // user dismissed the checkout sheet
 
       await verifyOrderPayment({
         orderId: order.id,
@@ -314,7 +329,6 @@ export default function OrderDetailScreen() {
       Alert.alert('Could not start payment', 'Please try again.');
     }
   };
-
 
   return (
     <View style={styles.container}>
@@ -415,64 +429,70 @@ export default function OrderDetailScreen() {
         animationType="fade"
         onRequestClose={closeProductReview}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Rate this product</Text>
-            <Text style={styles.modalSub}>{productTarget?.name}</Text>
+        <KeyboardAvoidingView style={styles.modalFill} behavior="padding">
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCard}>
+              <Text style={styles.modalTitle}>Rate this product</Text>
+              <Text style={styles.modalSub}>{productTarget?.name}</Text>
 
-            <View style={styles.modalStars}>
-              {[1, 2, 3, 4, 5].map((n) => (
+              <View style={styles.modalStars}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <TouchableOpacity
+                    key={n}
+                    onPress={() => setProductRating(n)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`}
+                    accessibilityState={{ selected: n <= productRating }}
+                  >
+                    <Star
+                      size={34}
+                      color={AMBER}
+                      fill={n <= productRating ? AMBER : 'transparent'}
+                    />
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <TextInput
+                style={styles.commentInput}
+                placeholder="Share a few words (optional)"
+                placeholderTextColor={Color.placeholder}
+                value={productComment}
+                onChangeText={setProductComment}
+                multiline
+                maxLength={1000}
+                accessibilityLabel="Product review comment (optional)"
+              />
+
+              <View style={styles.modalActions}>
                 <TouchableOpacity
-                  key={n}
-                  onPress={() => setProductRating(n)}
-                  activeOpacity={0.7}
+                  style={[styles.modalBtn, styles.modalGhost]}
+                  activeOpacity={0.85}
+                  onPress={closeProductReview}
+                  disabled={submittingProduct}
                   accessibilityRole="button"
-                  accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`}
-                  accessibilityState={{ selected: n <= productRating }}
                 >
-                  <Star size={34} color={AMBER} fill={n <= productRating ? AMBER : 'transparent'} />
+                  <Text style={styles.modalGhostText}>Cancel</Text>
                 </TouchableOpacity>
-              ))}
-            </View>
-
-            <TextInput
-              style={styles.commentInput}
-              placeholder="Share a few words (optional)"
-              placeholderTextColor={Color.placeholder}
-              value={productComment}
-              onChangeText={setProductComment}
-              multiline
-              maxLength={1000}
-              accessibilityLabel="Product review comment (optional)"
-            />
-
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={[styles.modalBtn, styles.modalGhost]}
-                activeOpacity={0.85}
-                onPress={closeProductReview}
-                disabled={submittingProduct}
-                accessibilityRole="button"
-              >
-                <Text style={styles.modalGhostText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalBtn, styles.modalPrimary]}
-                activeOpacity={0.85}
-                onPress={submitProductReview}
-                disabled={submittingProduct}
-                accessibilityRole="button"
-                accessibilityState={{ busy: submittingProduct }}
-              >
-                {submittingProduct ? (
-                  <ActivityIndicator color={Color.white} />
-                ) : (
-                  <Text style={styles.modalPrimaryText}>Submit</Text>
-                )}
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.modalBtn, styles.modalPrimary]}
+                  activeOpacity={0.85}
+                  onPress={submitProductReview}
+                  disabled={submittingProduct}
+                  accessibilityRole="button"
+                  accessibilityState={{ busy: submittingProduct }}
+                >
+                  {submittingProduct ? (
+                    <ActivityIndicator color={Color.white} />
+                  ) : (
+                    <Text style={styles.modalPrimaryText}>Submit</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

@@ -1,4 +1,4 @@
-// Ports `frontend/src/utils/support.ts` — DNX platform support contact,
+// Ports `frontend/src/utils/support.ts` — Saral platform support contact,
 // reachable from the provider dashboard and now from the provider app too.
 export const SUPPORT = {
   phone: '+919173662183',
@@ -10,5 +10,5 @@ export const SUPPORT = {
 export const supportLinks = {
   call: `tel:${SUPPORT.phone}`,
   whatsapp: `https://wa.me/${SUPPORT.whatsapp}`,
-  email: `mailto:${SUPPORT.email}?subject=${encodeURIComponent('DNX support request')}`,
+  email: `mailto:${SUPPORT.email}?subject=${encodeURIComponent('Saral support request')}`,
 };

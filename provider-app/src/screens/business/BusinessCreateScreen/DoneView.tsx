@@ -66,7 +66,7 @@ export function DoneView({ business, isStore, onCatalog, onHours, onPhotos }: Do
       />
       {business.approvalStatus !== 'APPROVED' && (
         <Text style={styles.doneSub}>
-          DNX reviews every new business before customers can see it. We'll notify you as soon as it's approved.
+          Saral reviews every new business before customers can see it. We'll notify you as soon as it's approved.
         </Text>
       )}
       <Text style={styles.doneSub}>

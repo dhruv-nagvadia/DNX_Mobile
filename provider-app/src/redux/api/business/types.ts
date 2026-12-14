@@ -149,7 +149,7 @@ export interface UpdateBusinessRequest {
   partialPayEnabled?: boolean;
 }
 
-/** DNX's review of a business: PENDING (new), APPROVED (visible to customers) or REJECTED (sent back with a reason). */
+/** Saral's review of a business: PENDING (new), APPROVED (visible to customers) or REJECTED (sent back with a reason). */
 export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface Business {
@@ -169,9 +169,9 @@ export interface Business {
   ratingAvg: number;
   ratingCount: number;
   isVerified: boolean;
-  /** DNX's review: customers only see a business once it's APPROVED. */
+  /** Saral's review: customers only see a business once it's APPROVED. */
   approvalStatus: ApprovalStatus;
-  /** Why DNX sent it back (REJECTED only). */
+  /** Why Saral sent it back (REJECTED only). */
   rejectionReason?: string | null;
   depositPercent?: number;
   codEnabled?: boolean;
@@ -376,7 +376,7 @@ export interface EarningsTransaction {
   earningMinor: number;
   onlineMinor: number;
   cashMinor: number;
-  // What this sale adds to (or, if cash, takes off) what DNX pays the provider.
+  // What this sale adds to (or, if cash, takes off) what Saral pays the provider.
   payableMinor: number;
 }
 

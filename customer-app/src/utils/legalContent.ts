@@ -10,7 +10,7 @@ export interface LegalSection {
 export const PRIVACY_POLICY_SECTIONS: LegalSection[] = [
   {
     heading: 'Introduction',
-    body: `DNX ("we", "us", "our") operates the DNX mobile app, which connects you with local service providers and stores. This policy explains what information we collect, how we use it, and the choices you have. By using DNX, you agree to the collection and use of information as described here.`,
+    body: `Saral ("we", "us", "our") operates the Saral mobile app, which connects you with local service providers and stores. This policy explains what information we collect, how we use it, and the choices you have. By using Saral, you agree to the collection and use of information as described here.`,
   },
   {
     heading: 'Information we collect',
@@ -38,7 +38,7 @@ export const PRIVACY_POLICY_SECTIONS: LegalSection[] = [
   },
   {
     heading: "Children's privacy",
-    body: `DNX is not directed at children under 13, and we do not knowingly collect information from them.`,
+    body: `Saral is not directed at children under 13, and we do not knowingly collect information from them.`,
   },
   {
     heading: 'Changes to this policy',
@@ -53,11 +53,11 @@ export const PRIVACY_POLICY_SECTIONS: LegalSection[] = [
 export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: 'Acceptance of terms',
-    body: `By creating an account or using the DNX app, you agree to these Terms of Service. If you don't agree, please don't use the app.`,
+    body: `By creating an account or using the Saral app, you agree to these Terms of Service. If you don't agree, please don't use the app.`,
   },
   {
-    heading: 'What DNX is',
-    body: `DNX is a platform that connects customers with independent local service providers and stores. We are not the provider of the underlying services or products — bookings and orders are a direct arrangement between you and the business you choose. DNX facilitates discovery, booking, and payment, but is not a party to that underlying service/sale.`,
+    heading: 'What Saral is',
+    body: `Saral is a platform that connects customers with independent local service providers and stores. We are not the provider of the underlying services or products — bookings and orders are a direct arrangement between you and the business you choose. Saral facilitates discovery, booking, and payment, but is not a party to that underlying service/sale.`,
   },
   {
     heading: 'Your account',
@@ -73,7 +73,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     heading: 'Provider listings',
-    body: `Businesses listed on DNX are independent third parties. While we take reasonable steps to verify basic business information, DNX does not guarantee the quality, safety, or legality of any service or product offered by a listed business, and is not liable for the acts or omissions of any provider.`,
+    body: `Businesses listed on Saral are independent third parties. While we take reasonable steps to verify basic business information, Saral does not guarantee the quality, safety, or legality of any service or product offered by a listed business, and is not liable for the acts or omissions of any provider.`,
   },
   {
     heading: 'Account deletion and termination',
@@ -81,7 +81,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     heading: 'Limitation of liability',
-    body: `DNX is provided "as is". To the extent permitted by law, we are not liable for indirect or consequential damages arising from your use of the app or your dealings with a listed business.`,
+    body: `Saral is provided "as is". To the extent permitted by law, we are not liable for indirect or consequential damages arising from your use of the app or your dealings with a listed business.`,
   },
   {
     heading: 'Governing law',
@@ -102,9 +102,9 @@ export const REFUND_LAST_UPDATED = 'October 2026';
 export const REFUND_POLICY_SECTIONS: LegalSection[] = [
   {
     heading: 'Overview',
-    body: `This policy explains how cancellations and refunds work on DNX. DNX connects you with independent local businesses (service providers and stores). Whether you get money back when you cancel depends on the kind of booking or order and how far along it is, as described below.
+    body: `This policy explains how cancellations and refunds work on Saral. Saral connects you with independent local businesses (service providers and stores). Whether you get money back when you cancel depends on the kind of booking or order and how far along it is, as described below.
 
-It applies to payments made online through DNX. If you pay a business directly in cash, there is nothing for DNX to refund.`,
+It applies to payments made online through Saral. If you pay a business directly in cash, there is nothing for Saral to refund.`,
   },
   {
     heading: 'How to cancel',

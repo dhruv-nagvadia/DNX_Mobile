@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Color, FontSize, FontWeight, Radius, Spacing } from '@/utils/Theme';
+import { Color, FontWeight, Spacing } from '@/utils/Theme';
 import { INK, ModernType, PAGE_BG } from '@/utils/modernTheme';
 
 export const styles = StyleSheet.create({
@@ -34,15 +34,6 @@ export const styles = StyleSheet.create({
     width: 36,
     height: 36,
     marginLeft: -2,
-    borderRadius: Radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Color.accent,
-  },
-  logoMarkText: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.extrabold,
-    color: Color.ink,
   },
   titleGroup: {
     flex: 1,

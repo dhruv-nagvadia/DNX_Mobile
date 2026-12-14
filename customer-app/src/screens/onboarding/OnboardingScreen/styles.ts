@@ -45,19 +45,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  mark: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: ACTION,
-  },
-  markText: {
-    color: Color.white,
-    fontSize: 16,
-    fontWeight: FontWeight.extrabold,
-  },
   wordmark: {
     color: INK,
     fontSize: 18,

@@ -276,7 +276,7 @@ export default function ProfileScreen() {
           <Row icon={FileText} tone={PILL.lavender} title="Terms of service" onPress={p.goToTerms} />
           <Row icon={ShieldCheck} tone={PILL.green} title="Privacy policy" onPress={p.goToPrivacy} />
           <Row icon={RefreshCw} tone={PILL.orange} title="Refund policy" onPress={p.goToRefund} />
-          <Row icon={Info} tone={PILL.grey} title="About DNX" onPress={p.goToAbout} />
+          <Row icon={Info} tone={PILL.grey} title="About Saral" onPress={p.goToAbout} />
         </View>
 
         {/* Log out */}
@@ -301,7 +301,7 @@ export default function ProfileScreen() {
           <Text style={styles.deleteAccountText}>Delete account</Text>
         </TouchableOpacity>
 
-        <Text style={styles.version}>DNX • v{AppConfig.version}</Text>
+        <Text style={styles.version}>Saral • v{AppConfig.version}</Text>
       </ScrollView>
 
       <EditProfileSheet p={p} />

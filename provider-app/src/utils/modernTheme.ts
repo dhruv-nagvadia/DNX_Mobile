@@ -79,7 +79,7 @@ export const ModernType = {
   stat: 22,
   /** One hero figure per screen (Home revenue, Earnings balance, Reviews average). */
   hero: 30,
-  /** Auth hero title ("DNX Provider"). */
+  /** Auth hero title ("Saral Business"). */
   authHero: 30,
   /** Auth card heading ("Welcome back"). */
   authHeading: 26,

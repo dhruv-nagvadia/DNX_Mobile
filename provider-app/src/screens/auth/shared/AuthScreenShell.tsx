@@ -14,7 +14,7 @@ import { HeroBackground } from './HeroBackground';
 import { HERO_NAVY, LOGO_MARK, authStyles as styles } from './styles';
 
 interface AuthScreenShellProps {
-  /** Line under "DNX Provider" in the hero. */
+  /** Line under "Saral Business" in the hero. */
   subtitle: string;
   /** Card contents (heading, fields, submit). */
   children: ReactNode;
@@ -61,7 +61,7 @@ export function AuthScreenShell({ subtitle, children, footer }: AuthScreenShellP
               <BrandMark size={LOGO_MARK} />
             </View>
             <Text style={styles.heroTitle} accessibilityRole="header">
-              DNX Provider
+              Saral Business
             </Text>
             <Text style={styles.heroSubtitle}>{subtitle}</Text>
           </View>

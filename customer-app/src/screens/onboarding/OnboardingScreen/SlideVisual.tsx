@@ -99,7 +99,7 @@ export function SlideVisual({ kind }: { kind: SlideVisualKind }) {
               <View style={styles.replyBadge}>
                 <Sparkles size={14} color={PILL.lavender.fg} />
               </View>
-              <Text style={styles.replyName}>DNX</Text>
+              <Text style={styles.replyName}>Saral</Text>
             </View>
             <Text style={styles.bubbleText}>Dr. Mehta, 10:00 AM — confirmed.</Text>
             <View style={styles.replyMetaRow}>

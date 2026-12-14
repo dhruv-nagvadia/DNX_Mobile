@@ -124,7 +124,7 @@ export function useBusinessExtras(
       return;
     }
     Share.share({
-      message: `${provider.businessName}${address ? ` — ${address}` : ''}\nOn DNX.`,
+      message: `${provider.businessName}${address ? ` — ${address}` : ''}\nOn Saral.`,
     }).catch(() => undefined);
   }, [provider, address]);
 

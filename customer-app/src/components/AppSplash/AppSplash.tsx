@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontWeight } from '@/utils/Theme';
 
 /** Per-app copy — the only thing that differs between the customer and provider splash. */
-const TITLE = 'DNX';
+const TITLE = 'Saral';
 const TAGLINE = 'Trusted services, right near you';
 const FOOTER = 'AI Life Services Platform';
 

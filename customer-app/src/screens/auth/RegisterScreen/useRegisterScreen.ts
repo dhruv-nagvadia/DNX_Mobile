@@ -142,7 +142,7 @@ export function useRegisterScreen() {
         setServerError(
           phoneTaken
             ? 'An account with this phone number already exists. Sign in instead, or use a different number.'
-            : 'You already have a DNX account with this email. The same account works here and on DNX for Business.',
+            : 'You already have a Saral account with this email. The same account works here and on Saral Business.',
         );
         return;
       }

@@ -78,7 +78,7 @@ export const businessApi = createApi({
       invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusiness', id }, 'MyBusinesses'],
     }),
 
-    /** After a rejection: send the business back to DNX for another review. */
+    /** After a rejection: send the business back to Saral for another review. */
     resubmitBusiness: builder.mutation<Business, string>({
       query: (id) => ({ endpoint: endpoints.myBusinessResubmit(id), method: 'post' }),
       transformResponse: (res: ApiEnvelope<Business>) => res.data,

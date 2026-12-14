@@ -91,7 +91,7 @@ export function useBusinessCreateScreen() {
     if (!loc) {
       notify({
         title: "Couldn't get your location",
-        message: 'Allow location access for DNX in your phone settings, turn on GPS, then try again.',
+        message: 'Allow location access for Saral in your phone settings, turn on GPS, then try again.',
         tone: 'warning',
       });
       return;

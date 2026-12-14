@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>DNX Provider</string>
+	<string>Saral Business</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -34,7 +34,7 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>DNX uses your location to pin your business on the map so customers can find you.</string>
+	<string>Saral uses your location to pin your business on the map so customers can find you.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Used to add photos to your business listing.</string>
 	<key>RCTNewArchEnabled</key>

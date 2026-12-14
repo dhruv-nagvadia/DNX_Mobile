@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Color, Duration } from '@/utils/Theme';
 import { GradientBackground } from '@/components/GradientBackground';
+import { BrandMark } from '@/screens/auth/shared/BrandMark';
 
 import { Glow } from './Glow';
 import { AuthHeroProps } from './types';
@@ -89,10 +90,8 @@ export function AuthHero({
           </View>
         )}
         <View style={styles.logoRow}>
-          <View style={styles.mark}>
-            <Text style={styles.markText}>D</Text>
-          </View>
-          <Text style={styles.wordmark}>DNX Provider</Text>
+          <BrandMark size={34} />
+          <Text style={styles.wordmark}>Saral Business</Text>
         </View>
 
         <Text style={[styles.promise, compact && styles.promiseCompact]}>

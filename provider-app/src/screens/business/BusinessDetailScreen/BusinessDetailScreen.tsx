@@ -147,12 +147,12 @@ export default function BusinessDetailScreen() {
             </View>
           )}
 
-          {/* DNX reviews every new business before customers can see it. */}
+          {/* Saral reviews every new business before customers can see it. */}
           {business.approvalStatus === 'PENDING' && (
             <View style={styles.hoursBanner}>
               <Clock size={20} color="#92400E" />
               <View style={styles.bannerMain}>
-                <Text style={styles.hoursBannerTitle}>Waiting for DNX to review</Text>
+                <Text style={styles.hoursBannerTitle}>Waiting for Saral to review</Text>
                 <Text style={styles.bannerText}>
                   Customers can't see this business until it's approved. Meanwhile, finish setting it up
                   with your hours, services and photos. We'll notify you once it's reviewed.
@@ -164,7 +164,7 @@ export default function BusinessDetailScreen() {
             <View style={styles.banner}>
               <RotateCcw size={20} color={Color.error} />
               <View style={styles.bannerMain}>
-                <Text style={styles.bannerTitle}>DNX sent this business back</Text>
+                <Text style={styles.bannerTitle}>Saral sent this business back</Text>
                 <Text style={styles.bannerText}>
                   {business.rejectionReason ? `${business.rejectionReason.trim().replace(/[.!?]+$/, '')}. ` : ''}
                   Fix this, then send it for review again. It stays hidden from customers until it's approved.

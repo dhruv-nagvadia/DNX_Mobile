@@ -133,7 +133,7 @@ export function BusinessListCard({ provider: p, width, index, onPress }: Props) 
         <Text style={styles.meta}>
           {p.ratingCount > 0
             ? `${p.ratingCount.toLocaleString('en-IN')} ${p.ratingCount === 1 ? 'review' : 'reviews'}`
-            : 'New on DNX'}
+            : 'New on Saral'}
         </Text>
 
         <View style={styles.footer}>

@@ -342,6 +342,7 @@ export const styles = StyleSheet.create({
   barDangerText: { fontSize: 15, fontWeight: FontWeight.bold, color: PILL.red.fg },
 
   // ── Product rating modal ────────────────────────────────────────────────
+  modalFill: { flex: 1 },
   modalOverlay: {
     flex: 1,
     backgroundColor: Color.overlay,

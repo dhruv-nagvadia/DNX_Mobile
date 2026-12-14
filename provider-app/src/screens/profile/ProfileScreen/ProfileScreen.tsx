@@ -228,7 +228,7 @@ export default function ProfileScreen() {
               <Image source={{ uri: currentUser.avatarUrl }} style={styles.avatarImage} />
             ) : (
               <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{initialsOf(currentUser?.fullName ?? 'DNX')}</Text>
+                <Text style={styles.avatarText}>{initialsOf(currentUser?.fullName ?? 'Saral')}</Text>
               </View>
             )}
             <View style={styles.avatarCameraBadge}>
@@ -394,7 +394,7 @@ export default function ProfileScreen() {
           <Text style={styles.deleteLinkText}>Delete account</Text>
         </TouchableOpacity>
 
-        <Text style={styles.version}>DNX Provider • v{AppConfig.version}</Text>
+        <Text style={styles.version}>Saral Business • v{AppConfig.version}</Text>
       </ScrollView>
 
       {/* Edit profile */}

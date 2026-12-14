@@ -58,7 +58,7 @@ export const FAQS: Faq[] = [
   {
     id: 'reminders',
     topic: 'bookings',
-    question: 'Can DNX remind me about renewals?',
+    question: 'Can Saral remind me about renewals?',
     answer: [
       'Yes. Add a reminder from ',
       { text: 'Reminders', route: ROUTES.REMINDERS },
