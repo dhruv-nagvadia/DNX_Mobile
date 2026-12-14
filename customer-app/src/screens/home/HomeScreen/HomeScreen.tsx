@@ -15,6 +15,7 @@ import {
   ChevronDown,
   Flower2,
   MapPin,
+  Navigation,
   Search,
   // ShoppingCart, // SERVICES-ONLY: unused while products/stores hidden — uncomment to restore
   TicketPercent,
@@ -112,8 +113,8 @@ export default function HomeScreen() {
     location,
     offers,
     popularServices,
-    openNow,
-    openNowBanner,
+    nearby,
+    nearbyBanner,
     nextBooking,
     upcomingBookings,
     upcomingCount,
@@ -129,7 +130,8 @@ export default function HomeScreen() {
     // hasMoreProductTypes, // SERVICES-ONLY: unused while products/stores hidden — uncomment to restore
     categoriesLoading,
     popularLoading,
-    openNowLoading,
+    locating,
+    nearbyLoading,
     onCategoryPress,
     // onProductTypePress, // SERVICES-ONLY: unused while products/stores hidden — uncomment to restore
     onOfferPress,
@@ -140,7 +142,7 @@ export default function HomeScreen() {
     onBookAgain,
     onDirections,
     goToBookings,
-    goToOpenNow,
+    goToNearby,
     goToProfile,
     goToSearch,
     // goToCart, // SERVICES-ONLY: unused while products/stores hidden — uncomment to restore
@@ -169,7 +171,7 @@ export default function HomeScreen() {
   const recentW = Math.floor(contentW * 0.5);
   // "Book again" — about 2.4 cards per screen so the next one peeks in.
   const againW = Math.floor(contentW * 0.4);
-  // "Open now near you" — same card as stores, a bit under two per screen.
+  // "Near you" — same card as stores, a bit under two per screen.
   const nearW = Math.floor(contentW * 0.6);
   const halfW = Math.floor((contentW - GAP) / 2);
   const heroW = contentW;
@@ -255,6 +257,14 @@ export default function HomeScreen() {
           {/* SERVICES-ONLY: was "Search services, stores or products" — restore for products/stores */}
           <Text style={styles.searchText}>Search services</Text>
         </TouchableOpacity>
+
+        {/* Shown only while the location is still being found (Home waits for it). */}
+        {locating && (
+          <View style={styles.locatingNote}>
+            <Navigation size={14} color="#1D4ED8" strokeWidth={2.2} />
+            <Text style={styles.locatingText}>Finding the best services near you…</Text>
+          </View>
+        )}
 
         {/* ── Your next booking ─────────────────────────────────────────── */}
         {!!nextBooking && (
@@ -400,7 +410,12 @@ export default function HomeScreen() {
         {categoriesLoading ? (
           <View style={[styles.grid, { gap: categoryGap }]}>
             {Array.from({ length: HOME_CATEGORY_SLOTS }, (_, i) => (
-              <Skeleton key={i} width={categoryW} height={categoryTileHeight(categoryW)} radius={14} />
+              <Skeleton
+                key={i}
+                width={categoryW}
+                height={categoryTileHeight(categoryW)}
+                radius={14}
+              />
             ))}
           </View>
         ) : (
@@ -533,17 +548,17 @@ export default function HomeScreen() {
           </>
         )}
 
-        {/* ── Open now near you ────────────────────────────────────────── */}
-        {openNowLoading && (
+        {/* ── Near you ────────────────────────────────────────── */}
+        {nearbyLoading && (
           <>
-            <SectionHead title="Open now near you" />
+            <SectionHead title="Near you" />
             <SkeletonRail cardWidth={nearW} count={3} />
           </>
         )}
-        {!openNowLoading && openNow.length > 0 && (
+        {!nearbyLoading && nearby.length > 0 && (
           <>
-            <SectionHead title="Open now near you" onViewAll={goToOpenNow} />
-            {!!openNowBanner && <Text style={styles.scopeText}>{openNowBanner}</Text>}
+            <SectionHead title="Near you" onViewAll={goToNearby} />
+            {!!nearbyBanner && <Text style={styles.scopeText}>{nearbyBanner}</Text>}
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -552,7 +567,7 @@ export default function HomeScreen() {
               snapToInterval={nearW + GAP}
               decelerationRate="fast"
             >
-              {openNow.map((p, i) => (
+              {nearby.map((p, i) => (
                 <StoreCard key={p.id} store={p} width={nearW} index={i} onPress={onProviderPress} />
               ))}
             </ScrollView>

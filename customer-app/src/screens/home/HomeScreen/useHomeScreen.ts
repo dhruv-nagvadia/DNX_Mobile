@@ -18,6 +18,7 @@ import { Category } from '@/redux/api/category/types';
 import { ProductType } from '@/redux/api/productType/types';
 import { Provider, ServiceSearchResult } from '@/redux/api/provider/types';
 import { HomeScreenNavigationProp, Offer } from './types';
+import { openFirst } from '@/utils/openNow';
 import { LOCATION, HERO_BANNERS } from './mock';
 
 // Pastel themes cycled across the offer cards (see modernTheme TINT).
@@ -45,7 +46,9 @@ function toOffer(c: PlatformCoupon, i: number): Offer {
 // Home teases this many; "View all" opens the full list.
 const POPULAR_SERVICES_LIMIT = 3;
 const BOOK_AGAIN_LIMIT = 8;
-const OPEN_NOW_LIMIT = 8;
+// "Near you" shows this many; it fetches more so open ones further out can come first.
+const NEARBY_LIMIT = 8;
+const NEARBY_FETCH = 50;
 
 // Each category grid (services, stores) only teases two rows — "View all"
 // opens the complete, type-specific list.
@@ -63,25 +66,39 @@ export function useHomeScreen() {
   // Customer's GPS point / PIN code — the backend searches 10 → 20 → 50 →
   // 100 km rings around it, stopping at the first ring with results.
   const { filter: locationFilter, location: customerLocation } = useLocationFilter();
+  // Signed in but the location isn't known yet (it is being read at startup). Hold the
+  // nearby requests until it is, so they run once with the right place and not twice —
+  // first with none, then again when it arrives. LocationSync always ends with a
+  // location (GPS, signup address, or the Ahmedabad default), so this can't wait forever.
+  const locationPending = !!currentUser && !customerLocation;
 
   // "Popular services to book" — one service per business (its most-booked),
   // ranked by the business's rating, then its number of reviews (backend order).
-  const { data: servicesPage, isLoading: popularLoading } = useSearchServicesQuery({
-    limit: POPULAR_SERVICES_LIMIT,
-    sort: 'rating',
-    onePerProvider: true,
-    ...locationFilter,
-  });
+  const { data: servicesPage, isLoading: popularQueryLoading } = useSearchServicesQuery(
+    {
+      limit: POPULAR_SERVICES_LIMIT,
+      sort: 'rating',
+      onePerProvider: true,
+      ...locationFilter,
+    },
+    { skip: locationPending },
+  );
+  const popularLoading = popularQueryLoading || locationPending;
   const popularServices = servicesPage?.items ?? [];
 
-  // "Open now near you" — service businesses open right now, nearest first.
-  const { data: openNowPage, isLoading: openNowLoading } = useGetProvidersQuery({
-    type: 'SERVICE',
-    openNow: true,
-    sort: 'nearest',
-    limit: OPEN_NOW_LIMIT,
-    ...locationFilter,
-  });
+  // "Near you" — every service business around the customer, nearest first. Ones that
+  // are closed right now stay in the list (greyed out, with a "Closed" tag on the card),
+  // so the customer can see what is around them even when it isn't open.
+  const { data: nearbyPage, isLoading: nearbyQueryLoading } = useGetProvidersQuery(
+    {
+      type: 'SERVICE',
+      sort: 'nearest',
+      limit: NEARBY_FETCH,
+      ...locationFilter,
+    },
+    { skip: locationPending },
+  );
+  const nearbyLoading = nearbyQueryLoading || locationPending;
 
   // The customer's own bookings → "Your next booking" + "Book again".
   // Refetch on focus so a booking made a moment ago shows straight away.
@@ -127,7 +144,7 @@ export function useHomeScreen() {
   );
 
   // When nothing was close by and the search had to widen past 10 km, say how far.
-  const openNowBanner = locationNote(openNowPage, customerLocation);
+  const nearbyBanner = locationNote(nearbyPage, customerLocation);
   const storesBanner = locationNote(storesPage, customerLocation);
 
   // Recently opened businesses (cached on-device); refresh each time Home focuses.
@@ -290,12 +307,13 @@ export function useHomeScreen() {
   );
   // "Popular services" lists services, so View all opens the full services list.
   const goToAllServices = useCallback(() => navigation.navigate(ROUTES.ALL_SERVICES), [navigation]);
-  const goToOpenNow = useCallback(
+  const goToNearby = useCallback(
     () =>
       navigation.navigate(ROUTES.ALL_BUSINESSES, {
         type: 'SERVICE',
-        openNow: true,
-        title: 'Open now near you',
+        sort: 'nearest',
+        openFirst: true,
+        title: 'Near you',
       }),
     [navigation],
   );
@@ -317,10 +335,12 @@ export function useHomeScreen() {
     hasMoreProductTypes,
     categoriesLoading,
     popularLoading,
-    openNowLoading,
+    locating: locationPending,
+    nearbyLoading,
     popularServices,
-    openNow: openNowPage?.items ?? [],
-    openNowBanner,
+    // Open ones first, then closed; each group nearest first.
+    nearby: openFirst(nearbyPage?.items ?? []).slice(0, NEARBY_LIMIT),
+    nearbyBanner,
     nextBooking: upcomingBookings[0] ?? null,
     // Soonest few — Home shows them as an auto-scrolling carousel.
     upcomingBookings: upcomingBookings.slice(0, 6),
@@ -339,7 +359,7 @@ export function useHomeScreen() {
     onBookAgain,
     onDirections,
     goToBookings,
-    goToOpenNow,
+    goToNearby,
     goToProfile,
     goToSearch,
     goToCart,
@@ -350,8 +370,8 @@ export function useHomeScreen() {
     goToAllStores,
     goToAllServices,
     cartCount,
-    // Falls back to a static default until the customer sets a real location.
-    location: customerLocation?.label ?? LOCATION,
+    // "Locating…" while it is being read; the static default only if it is somehow missing.
+    location: customerLocation?.label ?? (locationPending ? 'Locating…' : LOCATION),
     offers: platformCoupons.map(toOffer),
     heroBanners: HERO_BANNERS,
   };

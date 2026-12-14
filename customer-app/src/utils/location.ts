@@ -4,7 +4,8 @@ import { StorageKeys } from './Constants';
 
 /** Where the customer is searching from — either device GPS or a typed city/PIN. */
 export interface CustomerLocation {
-  mode: 'gps' | 'manual' | 'profile';
+  /** 'default' = no GPS permission and nothing from signup, so we search from DEFAULT_LOCATION. */
+  mode: 'gps' | 'manual' | 'profile' | 'default';
   /** Shown on the Home location pill. */
   label: string;
   /** Locality/city only, no postal code — usable as an area/street suggestion. */
@@ -15,6 +16,20 @@ export interface CustomerLocation {
   state?: string;
   postalCode?: string;
 }
+
+/**
+ * Where we search from when the customer hasn't allowed location access and has no
+ * city/PIN on their profile. A real point (not just a label) so the Home label and
+ * the nearby results agree. Never saved, so GPS gets another try next launch.
+ */
+export const DEFAULT_LOCATION: CustomerLocation = {
+  mode: 'default',
+  label: 'Ahmedabad',
+  lat: 23.0225,
+  lng: 72.5714,
+  city: 'Ahmedabad',
+  state: 'Gujarat',
+};
 
 /** Straight-line distance between two coordinates, in km (haversine). */
 export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number): number {

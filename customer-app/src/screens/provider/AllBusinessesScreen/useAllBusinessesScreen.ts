@@ -5,12 +5,16 @@ import { useGetProvidersQuery } from '@/redux/api/provider/providerApi';
 import { Provider } from '@/redux/api/provider/types';
 import { locationNote, useLocationFilter } from '@/hooks/useLocationFilter';
 import { ROUTES, RootStackParamList } from '@/navigation/routes';
+import { openFirst as openFirstSort } from '@/utils/openNow';
 
 type Nav = {
   navigate: <T extends keyof RootStackParamList>(r: T, p?: RootStackParamList[T]) => void;
 };
 
 const PAGE_SIZE = 20;
+// Bigger pages when ordering open-first, so most customers get the whole list in one go
+// (the server can't sort by open/closed, so each loaded batch is ordered on the phone).
+const OPEN_FIRST_PAGE_SIZE = 50;
 
 /**
  * Every STORE or SERVICE business near the customer — the full lists behind
@@ -24,6 +28,8 @@ export function useAllBusinessesScreen() {
   const categorySlug = params?.categorySlug;
   const sort = params?.sort;
   const openNow = params?.openNow;
+  const openFirst = !!params?.openFirst;
+  const pageSize = openFirst ? OPEN_FIRST_PAGE_SIZE : PAGE_SIZE;
 
   // GPS point / PIN code → backend searches 10 → 20 → 50 → 100 km rings.
   const { filter: locationFilter, location: loc } = useLocationFilter();
@@ -32,7 +38,7 @@ export function useAllBusinessesScreen() {
   const [items, setItems] = useState<Provider[]>([]);
   const { data, isLoading, isFetching, refetch } = useGetProvidersQuery({
     type,
-    limit: PAGE_SIZE,
+    limit: pageSize,
     page,
     ...(categorySlug ? { categorySlug } : {}),
     ...(sort ? { sort } : {}),
@@ -88,7 +94,7 @@ export function useAllBusinessesScreen() {
     type,
     categorySlug,
     title: params?.title,
-    items,
+    items: openFirst ? openFirstSort(items) : items,
     total,
     isLoading: isLoading && items.length === 0,
     isLoadingMore: isFetching && page > 1,

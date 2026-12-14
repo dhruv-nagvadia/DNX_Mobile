@@ -76,9 +76,12 @@ export type RootStackParamList = {
     type: 'SERVICE' | 'STORE';
     categorySlug?: string;
     title?: string;
-    sort?: 'rating';
-    // Only businesses open right now (Home "Open now near you" → View all).
+    // 'nearest' = closest first (Home "Near you" → View all).
+    sort?: 'rating' | 'nearest';
+    // Only businesses open right now.
     openNow?: boolean;
+    // Open businesses first, closed ones after (Home "Near you" → View all).
+    openFirst?: boolean;
   };
   // Every service near the customer (Home "Popular services to book" → View all).
   [ROUTES.ALL_SERVICES]: undefined;

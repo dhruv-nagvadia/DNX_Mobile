@@ -134,16 +134,17 @@ export const styles = StyleSheet.create({
   segBadgeTextActive: {
     color: BLUE,
   },
+  // Four filters (All, Upcoming, Completed, Cancelled) must fit one row on a small phone.
   chips: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
     paddingHorizontal: G,
     paddingTop: 12,
     paddingBottom: 4,
   },
   chip: {
     height: 36,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     justifyContent: 'center',
     borderRadius: 18,
     borderWidth: 1,
@@ -155,13 +156,21 @@ export const styles = StyleSheet.create({
     backgroundColor: '#1E3A8A',
   },
   chipText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: FontWeight.medium,
     color: INK,
   },
   chipTextActive: {
     color: Color.white,
     fontWeight: FontWeight.semibold,
+  },
+  // Date heading above each day's bookings in the "All" view.
+  dayHeading: {
+    marginTop: 10,
+    fontSize: 13,
+    fontWeight: FontWeight.semibold,
+    letterSpacing: 0.2,
+    color: '#64748B',
   },
   section: {
     marginTop: 10,

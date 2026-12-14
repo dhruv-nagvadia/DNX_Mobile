@@ -31,6 +31,7 @@ const MODE_LABEL = {
   gps: 'Current location',
   manual: 'Chosen area',
   profile: 'From your profile',
+  default: 'Default location',
 } as const;
 
 /** Sets where the customer is searching from — device GPS, or a typed city/PIN code. */

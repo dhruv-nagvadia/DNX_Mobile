@@ -3,14 +3,27 @@ import { AppState } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setLocation } from '@/redux/slices/locationSlice';
-import { CustomerLocation, getStoredLocation, saveLocation } from '@/utils/location';
-import { refreshGpsLocation, resolveGpsLocation } from '@/utils/locationApi';
+import {
+  CustomerLocation,
+  DEFAULT_LOCATION,
+  getStoredLocation,
+  saveLocation,
+} from '@/utils/location';
+import {
+  refreshGpsLocation,
+  requestLocationPermission,
+  resolveGpsLocation,
+} from '@/utils/locationApi';
+import { consumeStartupGpsChecked } from '@/utils/startupLocation';
 import { whenPushPermissionSettled } from '@/utils/push';
 
 // Coming back from the background re-checks GPS at most this often.
 const FOREGROUND_REFRESH_MIN_INTERVAL_MS = 2 * 60 * 1000;
 // Breather between the notification prompt closing and the location prompt opening.
 const PROMPT_GAP_MS = 500;
+// First run: how long Home waits for the first GPS fix (after permission is granted)
+// before showing the fallback location. A fix that arrives later still takes over.
+const FIRST_FIX_WAIT_MS = 12_000;
 
 function sameLocation(a: CustomerLocation | null, b: CustomerLocation | null): boolean {
   return (
@@ -36,9 +49,14 @@ function sameLocation(a: CustomerLocation | null, b: CustomerLocation | null): b
  *   city/PIN they picked on an earlier visit: every reopen starts from where they are.
  * • App returns from the background: a GPS-based location is re-checked (at most
  *   every couple of minutes); a location they picked by hand is left alone.
+ * • While the splash is showing, useSessionBootstrap already reads the saved location
+ *   (and a fresh GPS fix when access was granted earlier), so Home opens with it. This
+ *   component then skips its own launch GPS read.
  * • Nothing saved yet (first launch): once the notification permission prompt has
- *   been answered, asks for location permission and, once granted, reads GPS automatically — no tap needed. If that is denied or fails,
- *   falls back to the postal code/city/state from signup.
+ *   been answered, asks for location permission and, once granted, reads GPS automatically — no tap needed. If that is denied
+ *   or fails, falls back to the postal code/city/state from signup, and failing that to
+ *   Ahmedabad (DEFAULT_LOCATION). Home waits for one of these, so it never searches
+ *   with no location. A GPS fix that arrives after the fallback still takes over.
  *
  * Refreshing never prompts for permission, and keeps the saved location whenever GPS
  * can't be read.
@@ -58,8 +76,9 @@ export function LocationSync(): null {
   /** Re-read GPS and, if the customer is somewhere new, make that the location. */
   const refreshFromGps = useCallback(
     async (base: CustomerLocation, opts: { launch: boolean }) => {
-      // On resume, only GPS-based locations follow the customer; picked ones stay.
-      if (!opts.launch && base.mode !== 'gps') {
+      // On resume, only GPS-based locations follow the customer (and the default, in case
+      // they have since allowed location access); picked ones stay.
+      if (!opts.launch && base.mode !== 'gps' && base.mode !== 'default') {
         return;
       }
       const now = Date.now();
@@ -99,7 +118,10 @@ export function LocationSync(): null {
   // The first-run GPS attempt has finished (so a missing location means it failed).
   const gpsAttemptDoneRef = useRef(false);
 
-  /** Postal code/city/state from signup — used only when GPS can't provide a location. */
+  /**
+   * Used only when GPS can't provide a location: the postal code/city/state from signup,
+   * and if there is none of that either, the Ahmedabad default.
+   */
   const applyProfileFallback = useCallback(() => {
     const user = currentUserRef.current;
     if (locationRef.current || !user) {
@@ -117,7 +139,9 @@ export function LocationSync(): null {
           state: user.state ?? undefined,
         }),
       );
+      return;
     }
+    dispatch(setLocation(DEFAULT_LOCATION));
   }, [dispatch]);
 
   // Runs once per sign-in (app launch while signed in, or right after login). It must not depend on the signed-in user: that loads
@@ -134,7 +158,62 @@ export function LocationSync(): null {
     }
     let active = true;
 
+    /** Permission → GPS fix → location, falling back to signup city/PIN, then Ahmedabad. */
+    const requestAndResolve = async () => {
+      // Ask first, so the time the customer spends on the permission dialog doesn't
+      // count against the GPS wait below.
+      const allowed = await requestLocationPermission();
+      if (!active) {
+        return;
+      }
+      if (!allowed) {
+        gpsAttemptDoneRef.current = true;
+        applyProfileFallback();
+        return;
+      }
+      const gpsPromise = resolveGpsLocation();
+      const gps = await Promise.race([
+        gpsPromise,
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), FIRST_FIX_WAIT_MS)),
+      ]);
+      gpsAttemptDoneRef.current = true;
+      if (!active) {
+        return;
+      }
+      if (gps) {
+        // Don't override a location the customer picked by hand while we waited.
+        if (
+          !locationRef.current ||
+          locationRef.current.mode === 'profile' ||
+          locationRef.current.mode === 'default'
+        ) {
+          dispatch(setLocation(gps));
+          await saveLocation(gps);
+        }
+        launchRefreshDoneRef.current = true;
+        return;
+      }
+
+      // GPS was slow or failed. Show the fallback now so Home isn't left waiting. It is
+      // not persisted, so GPS is retried (and can take over) the next time the app opens.
+      applyProfileFallback();
+      // A fix that turns up after the wait still replaces the fallback.
+      gpsPromise.then(async (late) => {
+        const current = locationRef.current;
+        if (
+          late &&
+          isLoggedInRef.current &&
+          (!current || current.mode === 'profile' || current.mode === 'default')
+        ) {
+          dispatch(setLocation(late));
+          await saveLocation(late);
+        }
+      });
+    };
+
     (async () => {
+      // The splash may already have read the GPS for this launch.
+      const startupChecked = consumeStartupGpsChecked();
       const stored = await getStoredLocation();
       if (!active) {
         return;
@@ -144,10 +223,12 @@ export function LocationSync(): null {
         if (!locationRef.current) {
           dispatch(setLocation(stored));
         }
-        // Fresh launch: look at where the customer is NOW.
+        // Fresh launch: look at where the customer is NOW (unless the splash just did).
         launchRefreshDoneRef.current = true;
         gpsAttemptDoneRef.current = true;
-        refreshFromGps(stored, { launch: true });
+        if (!startupChecked) {
+          refreshFromGps(stored, { launch: true });
+        }
         return;
       }
 
@@ -160,24 +241,7 @@ export function LocationSync(): null {
       if (!active) {
         return;
       }
-      const gps = await resolveGpsLocation();
-      gpsAttemptDoneRef.current = true;
-      if (!active) {
-        return;
-      }
-      if (gps) {
-        // Don't override a location the customer picked by hand while we waited.
-        if (!locationRef.current || locationRef.current.mode === 'profile') {
-          dispatch(setLocation(gps));
-          await saveLocation(gps);
-        }
-        launchRefreshDoneRef.current = true;
-        return;
-      }
-
-      // Permission denied or GPS/geocoding failed. Not persisted, so GPS is
-      // retried (and can take over) the next time the app opens.
-      applyProfileFallback();
+      await requestAndResolve();
     })();
 
     return () => {

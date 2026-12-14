@@ -153,14 +153,28 @@ export const styles = StyleSheet.create({
     marginTop: Spacing.lg,
     borderRadius: Radius.lg,
   },
+  // "Finding the best services near you…" line under the search bar while locating.
+  locatingNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 10,
+    paddingHorizontal: 4,
+  },
+  locatingText: {
+    fontSize: 13,
+    fontWeight: FontWeight.medium,
+    color: '#1D4ED8',
+  },
   // Banner straight under the search bar (no "next booking" card in between).
   heroAfterSearch: {
     marginTop: 14,
   },
   heroCard: {
-    // Same 2:1 shape as the banner pictures, so they show whole on every screen width
-    // (a fixed height would zoom in and crop the top/bottom on wider phones).
-    aspectRatio: 2,
+    // A touch wider than the 2:1 banner pictures, so the banner is a bit shorter; `cover`
+    // trims a sliver off the top and bottom. A ratio keeps the same shape on every screen
+    // width (a fixed height would zoom in and crop differently on wider phones).
+    aspectRatio: 2.3,
     borderRadius: Radius.lg,
     overflow: 'hidden',
     backgroundColor: Color.primary,

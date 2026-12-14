@@ -92,3 +92,20 @@ export function nextOpening(
   }
   return null;
 }
+
+/**
+ * Puts businesses that are open right now (or whose hours are unknown) ahead of the ones
+ * that are closed, keeping each group's existing order (e.g. nearest first). A stable
+ * partition, so it never reshuffles within a group.
+ */
+export function openFirst<T extends { businessHours?: BusinessHour[] | null }>(
+  list: T[],
+  now = new Date(),
+): T[] {
+  const open: T[] = [];
+  const closed: T[] = [];
+  for (const item of list) {
+    (isOpenNow(item.businessHours, now) === false ? closed : open).push(item);
+  }
+  return [...open, ...closed];
+}

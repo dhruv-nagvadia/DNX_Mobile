@@ -7,7 +7,7 @@ import { IconTile, iconTileColor } from '@/components/IconTile';
 import { RemoteImage } from '@/components/RemoteImage';
 import { Provider } from '@/redux/api/provider/types';
 import { LINK } from '@/utils/modernTheme';
-import { isOpenNow } from '@/utils/openNow';
+import { isOpenNow, nextOpening } from '@/utils/openNow';
 
 import { km } from './format';
 import { styles } from './styles';
@@ -19,9 +19,15 @@ interface StoreCardProps {
   onPress: (store: Provider) => void;
 }
 
-/** Business card (Home "Order from stores" / "Open now near you"): photo, name, ★ rating • km + open pill, category. */
+/**
+ * Business card (Home "Near you"): photo, name, ★ rating • km + open pill, category.
+ * A business that is closed right now is greyed out and tagged "Closed now" (with when it
+ * opens next), so the customer still sees it is nearby.
+ */
 export function StoreCard({ store: s, width, index = 0, onPress }: StoreCardProps) {
   const open = isOpenNow(s.businessHours);
+  const closed = open === false;
+  const reopens = closed ? nextOpening(s.businessHours) : null;
   const dist = km(s.distanceKm);
   return (
     <TouchableOpacity
@@ -49,9 +55,18 @@ export function StoreCard({ store: s, width, index = 0, onPress }: StoreCardProp
             />
           }
         />
+        {closed && (
+          <>
+            <View style={styles.closedVeil} pointerEvents="none" />
+            <View style={styles.closedBadge} pointerEvents="none">
+              <Text style={styles.closedBadgeText}>Closed now</Text>
+              {!!reopens && <Text style={styles.closedBadgeSub}>{reopens}</Text>}
+            </View>
+          </>
+        )}
       </View>
       <View style={styles.storeBody}>
-        <Text style={styles.storeName} numberOfLines={1}>
+        <Text style={[styles.storeName, closed && styles.storeNameClosed]} numberOfLines={1}>
           {s.businessName}
         </Text>
         <View style={styles.storeMetaRow}>

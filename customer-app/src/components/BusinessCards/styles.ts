@@ -114,6 +114,39 @@ export const styles = StyleSheet.create({
     fontWeight: FontWeight.bold,
     color: INK,
   },
+  // Closed right now: washed-out photo, a "Closed now" tag, and a muted name.
+  closedVeil: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(241, 245, 249, 0.72)',
+  },
+  closedBadge: {
+    position: 'absolute',
+    alignSelf: 'center',
+    top: '50%',
+    marginTop: -18,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 10,
+    backgroundColor: '#334155',
+    alignItems: 'center',
+  },
+  closedBadgeText: {
+    fontSize: 12.5,
+    fontWeight: FontWeight.bold,
+    color: '#FFFFFF',
+  },
+  closedBadgeSub: {
+    marginTop: 1,
+    fontSize: 10.5,
+    color: '#CBD5E1',
+  },
+  storeNameClosed: {
+    color: '#64748B',
+  },
   storeMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',

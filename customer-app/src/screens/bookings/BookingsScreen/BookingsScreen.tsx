@@ -1,12 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ScrollView,
-  StatusBar,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { CalendarDays, Search, ShoppingBag, X } from 'lucide-react-native';
@@ -27,9 +20,10 @@ import { SkeletonRows } from '@/components/Skeleton';
 import { bookingServiceIds } from '@/utils/bookingServices';
 
 type Tab = 'bookings' | 'orders';
-type Filter = 'upcoming' | 'completed' | 'cancelled';
+type Filter = 'all' | 'upcoming' | 'completed' | 'cancelled';
 
 const FILTERS: { key: Filter; label: string }[] = [
+  { key: 'all', label: 'All' },
   { key: 'upcoming', label: 'Upcoming' },
   { key: 'completed', label: 'Completed' },
   { key: 'cancelled', label: 'Cancelled' },
@@ -38,6 +32,34 @@ const ACTIVE_BOOKING: BookingStatus[] = ['PENDING', 'CONFIRMED', 'IN_PROGRESS'];
 const ACTIVE_ORDER: OrderStatus[] = ['PENDING', 'CONFIRMED', 'READY'];
 /** Recent completed items shown under "Earlier" on the Upcoming view. */
 const EARLIER_PREVIEW = 2;
+
+const DAY_MS = 86_400_000;
+
+/** Local calendar day of a timestamp, as a sortable key ("2026-12-14"). */
+function dayKey(iso: string): string {
+  const d = new Date(iso);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+/** Heading for a day group: "Today", "Tomorrow", "Yesterday", else "Sat, 12 Dec 2026". */
+function dayHeading(iso: string): string {
+  const start = new Date(iso);
+  const today = new Date();
+  start.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.round((start.getTime() - today.getTime()) / DAY_MS);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  if (diff === -1) return 'Yesterday';
+  return start.toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
 
 /** Bookings & Orders tab — split into service appointments and store orders. */
 export default function BookingsScreen() {
@@ -66,7 +88,7 @@ export default function BookingsScreen() {
   }, [requestedTab, navigation]);
 
   const isLoading = tab === 'bookings' ? bookingsLoading : ordersLoading;
-  const [filter, setFilter] = useState<Filter>('upcoming');
+  const [filter, setFilter] = useState<Filter>('all');
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
@@ -111,6 +133,31 @@ export default function BookingsScreen() {
   const reorder = (o: Order) => reorderOrder(o);
 
   const renderBookings = () => {
+    if (filter === 'all') {
+      // Every booking, newest day first, with a heading per day.
+      const list = [...bookings]
+        .filter(bookingMatches)
+        .sort((x, y) => +new Date(y.startTime) - +new Date(x.startTime));
+      if (!list.length) {
+        return null;
+      }
+      let lastDay = '';
+      return (
+        <>
+          {list.map((b) => {
+            const key = dayKey(b.startTime);
+            const heading = key !== lastDay;
+            lastDay = key;
+            return (
+              <React.Fragment key={b.id}>
+                {heading && <Text style={styles.dayHeading}>{dayHeading(b.startTime)}</Text>}
+                <BookingRow booking={b} onOpen={() => onOpen(b)} />
+              </React.Fragment>
+            );
+          })}
+        </>
+      );
+    }
     if (filter === 'completed') {
       const list = doneBookings.filter(bookingMatches);
       return list.length
@@ -154,6 +201,19 @@ export default function BookingsScreen() {
   };
 
   const renderOrders = () => {
+    if (filter === 'all') {
+      const list = [...orders].filter(orderMatches).sort(byNewest);
+      return list.length
+        ? list.map((o) => (
+            <OrderRow
+              key={o.id}
+              order={o}
+              onOpen={() => openOrder(o)}
+              onReorder={() => reorder(o)}
+            />
+          ))
+        : null;
+    }
     if (filter === 'completed' || filter === 'cancelled') {
       const list = (filter === 'completed' ? doneOrders : cancelledOrders).filter(orderMatches);
       return list.length
@@ -199,11 +259,21 @@ export default function BookingsScreen() {
     ? { title: 'Nothing matches', text: 'Try another name, or clear the search.' }
     : tab === 'bookings'
       ? {
-          title: filter === 'upcoming' ? 'No upcoming bookings' : `No ${filter} bookings`,
+          title:
+            filter === 'all'
+              ? 'No bookings yet'
+              : filter === 'upcoming'
+                ? 'No upcoming bookings'
+                : `No ${filter} bookings`,
           text: 'Book a service from the Home tab and it will show up here.',
         }
       : {
-          title: filter === 'upcoming' ? 'No active orders' : `No ${filter} orders`,
+          title:
+            filter === 'all'
+              ? 'No orders yet'
+              : filter === 'upcoming'
+                ? 'No active orders'
+                : `No ${filter} orders`,
           text: 'Order from a store on the Home tab and it will show up here.',
         };
 

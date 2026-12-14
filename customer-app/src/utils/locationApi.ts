@@ -133,6 +133,28 @@ export async function requestLocationPermission(): Promise<boolean> {
   }
 }
 
+/**
+ * Whether location access is ALREADY granted — never prompts. Android only: on iOS we
+ * can't tell without risking the system prompt, so it reports false and the normal
+ * first-run flow handles it.
+ */
+export async function hasLocationPermission(): Promise<boolean> {
+  if (Platform.OS !== 'android') {
+    return false;
+  }
+  try {
+    const fine = await PermissionsAndroid.check(
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+    );
+    const coarse = await PermissionsAndroid.check(
+      PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+    );
+    return fine || coarse;
+  } catch {
+    return false;
+  }
+}
+
 function readCoords(
   highAccuracy: boolean,
   timeout: number,
@@ -190,8 +212,7 @@ export async function refreshGpsLocation(
   previous: CustomerLocation,
   minMoveKm = 0.2,
 ): Promise<CustomerLocation | null> {
-  const log = (msg: string) =>
-    DEBUG_LOGGER(msg, 'refreshGpsLocation', 'locationApi', '', INFO);
+  const log = (msg: string) => DEBUG_LOGGER(msg, 'refreshGpsLocation', 'locationApi', '', INFO);
   if (Platform.OS === 'android') {
     try {
       // Android 12+ lets people share only an approximate location — that's enough here.
