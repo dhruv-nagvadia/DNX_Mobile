@@ -9,6 +9,7 @@ import {
   AuthScreenShell,
   AuthSubmitButton,
   AuthSwitchRow,
+  EmailCodeInline,
   authStyles,
 } from '../shared';
 
@@ -17,6 +18,16 @@ import { useRegisterScreen } from './useRegisterScreen';
 /** JSX only — all logic comes from useRegisterScreen. */
 export default function RegisterScreen() {
   const {
+    emailVerified,
+    emailAwaitingCode,
+    emailCode,
+    emailCodeError,
+    emailResendIn,
+    emailSending,
+    emailConfirming,
+    onChangeEmailCode,
+    onVerifyEmail,
+    onConfirmEmailCode,
     form,
     errors,
     serverError,
@@ -82,8 +93,28 @@ export default function RegisterScreen() {
         onChangeText={(v) => onChange('email', v)}
         onBlur={() => onBlur('email')}
         error={errors.email}
+        action={{
+          label: 'Verify',
+          onPress: onVerifyEmail,
+          done: emailVerified,
+          loading: emailSending,
+          disabled: !form.email.trim() || isLoading,
+        }}
         editable={!isLoading}
       />
+
+      {emailAwaitingCode && (
+        <EmailCodeInline
+          email={form.email.trim()}
+          code={emailCode}
+          onChangeCode={onChangeEmailCode}
+          error={emailCodeError}
+          resendIn={emailResendIn}
+          confirming={emailConfirming}
+          onConfirm={onConfirmEmailCode}
+          onResend={onVerifyEmail}
+        />
+      )}
 
       <AuthField
         inputRef={phoneRef}

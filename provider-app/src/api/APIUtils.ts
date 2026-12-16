@@ -74,6 +74,8 @@ export const endpoints = {
   // Reverse geocoding (our backend proxies Nominatim) — coordinates → address.
   geoReverse: '/geo/reverse',
   // Auth — provider accounts (PROVIDER); refresh/me are shared/token-based
+  sendEmailCode: '/provider/auth/email/send-code',
+  verifyEmailCode: '/provider/auth/email/verify-code',
   register: '/provider/auth/register',
   login: '/provider/auth/login',
   forgotPassword: '/provider/auth/forgot-password',

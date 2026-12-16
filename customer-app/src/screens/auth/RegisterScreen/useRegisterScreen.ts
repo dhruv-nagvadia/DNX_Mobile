@@ -12,6 +12,7 @@ import { ROUTES } from '@/navigation/routes';
 import DEBUG_LOGGER, { ERROR } from '@/utils/DebugLogger';
 import { apiErrorMessage, retryOnce } from '@/utils/apiError';
 import { lookupByPincode } from '@/utils/locationApi';
+import { useEmailVerification } from '@/hooks/useEmailVerification';
 
 import { RegisterErrors, RegisterForm, RegisterScreenNavigationProp } from './types';
 import { validateRegister } from './validation';
@@ -32,7 +33,9 @@ const EMPTY: RegisterForm = {
 export function useRegisterScreen() {
   const navigation = useNavigation<RegisterScreenNavigationProp>();
   const dispatch = useAppDispatch();
-  const [registerUser, { isLoading }] = useRegisterMutation();
+  const [registerUser, { isLoading: registering }] = useRegisterMutation();
+  const verification = useEmailVerification();
+  const isLoading = registering;
 
   const [form, setForm] = useState<RegisterForm>(EMPTY);
   const [errors, setErrors] = useState<RegisterErrors>({});
@@ -89,14 +92,32 @@ export function useRegisterScreen() {
     [form],
   );
 
-  const onSubmit = useCallback(async () => {
-    setServerError(null);
-    setAccountExists(false);
-    const validationErrors = validateRegister(form);
-    setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) return;
+  /** Turns a failed call into the message / next action the person needs. */
+  const handleError = useCallback((err: unknown) => {
+    const status = (err as { status?: number })?.status;
+    DEBUG_LOGGER('Register failed', 'onSubmit', FILE, '58', ERROR);
 
-    try {
+    if (status === 409) {
+      // One person can be both a customer and a provider, so an existing
+      // email means "sign in", never "register again with another address".
+      setAccountExists(true);
+      // The backend says which detail is taken; only the phone case needs its own wording.
+      const phoneTaken = /phone/i.test(apiErrorMessage(err, ''));
+      setServerError(
+        phoneTaken
+          ? 'An account with this phone number already exists. Sign in instead, or use a different number.'
+          : 'You already have a Saral account with this email. The same account works here and on Saral Business.',
+      );
+      return;
+    }
+    setServerError(
+      apiErrorMessage(err, 'Something went wrong while creating your account. Please try again.'),
+    );
+  }, []);
+
+  /** Creates the account (after the email check, when the server asks for one) and signs the person in. */
+  const createAccount = useCallback(
+    async (emailToken?: string) => {
       // No role sent → backend defaults to USER (customer).
       const payload = {
         fullName: form.fullName.trim(),
@@ -106,6 +127,7 @@ export function useRegisterScreen() {
         city: pincodeLocation.city,
         state: pincodeLocation.state,
         password: form.password,
+        emailToken,
       };
       // If the first try times out after the server already created the account, the retry is
       // signed straight in by the backend (same password) instead of failing with "already exists".
@@ -129,26 +151,53 @@ export function useRegisterScreen() {
           state: result.state,
         }),
       );
-    } catch (err) {
-      const status = (err as { status?: number })?.status;
-      DEBUG_LOGGER('Register failed', 'onSubmit', FILE, '58', ERROR);
+    },
+    [form, pincodeLocation, registerUser, dispatch],
+  );
 
-      if (status === 409) {
-        // One person can be both a customer and a provider, so an existing
-        // email means "sign in", never "register again with another address".
-        setAccountExists(true);
-        // The backend says which detail is taken; only the phone case needs its own wording.
-        const phoneTaken = /phone/i.test(apiErrorMessage(err, ''));
-        setServerError(
-          phoneTaken
-            ? 'An account with this phone number already exists. Sign in instead, or use a different number.'
-            : 'You already have a Saral account with this email. The same account works here and on Saral Business.',
-        );
-        return;
-      }
-      setServerError(apiErrorMessage(err, 'Something went wrong while creating your account. Please try again.'));
+  /** "Verify" next to the email: checks the address looks right, then emails a code. */
+  const onVerifyEmail = useCallback(async () => {
+    setServerError(null);
+    setAccountExists(false);
+    const emailError = validateRegister(form).email;
+    if (emailError) {
+      setErrors((prev) => ({ ...prev, email: emailError }));
+      return;
     }
-  }, [form, pincodeLocation, registerUser, dispatch]);
+    try {
+      await verification.sendCode(
+        form.email,
+        /^\d{10}$/.test(form.phone.trim()) ? form.phone.trim() : undefined,
+      );
+    } catch (err) {
+      handleError(err);
+    }
+  }, [form, verification, handleError]);
+
+  const onConfirmEmailCode = useCallback(async () => {
+    setServerError(null);
+    const ok = await verification.confirmCode(form.email);
+    // Clear a stale "verify first" message once it is done.
+    if (ok) setErrors((prev) => (prev.email ? { ...prev, email: undefined } : prev));
+  }, [form.email, verification]);
+
+  const onSubmit = useCallback(async () => {
+    setServerError(null);
+    setAccountExists(false);
+    const validationErrors = validateRegister(form);
+    // The details can't be saved until the email is confirmed (the server enforces this too).
+    if (!validationErrors.email && !verification.isVerified(form.email)) {
+      validationErrors.email = 'Please verify your email first';
+    }
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
+
+    try {
+      await createAccount(verification.tokenFor(form.email));
+    } catch (err) {
+      handleError(err);
+    }
+  }, [form, verification, createAccount, handleError]);
 
   const goToLogin = useCallback(() => {
     navigation.navigate(ROUTES.LOGIN);
@@ -163,6 +212,16 @@ export function useRegisterScreen() {
   }, [navigation]);
 
   return {
+    emailVerified: verification.isVerified(form.email),
+    emailAwaitingCode: verification.isAwaitingCode(form.email),
+    emailCode: verification.code,
+    emailCodeError: verification.codeError,
+    emailResendIn: verification.resendIn,
+    emailSending: verification.sending,
+    emailConfirming: verification.verifying,
+    onChangeEmailCode: verification.setCode,
+    onVerifyEmail,
+    onConfirmEmailCode,
     form,
     errors,
     serverError,

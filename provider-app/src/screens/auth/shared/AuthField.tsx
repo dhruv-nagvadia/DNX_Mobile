@@ -1,11 +1,30 @@
 import React, { RefObject, useState } from 'react';
-import { Pressable, Text, TextInput, TextInputProps, View } from 'react-native';
-import { Eye, EyeOff } from 'lucide-react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+} from 'react-native';
+import { CheckCircle2, Eye, EyeOff } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 
-import { ModernSize } from '@/utils/modernTheme';
+import { LINK, ModernSize } from '@/utils/modernTheme';
 
 import { FIELD_ICON, PLACEHOLDER, authStyles as styles } from './styles';
+
+/** A small button at the right end of the field, e.g. "Verify". `done` swaps it for a green "Verified" tick. */
+export interface AuthFieldAction {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+  /** Shown instead of the button once the action is complete. */
+  done?: boolean;
+  doneLabel?: string;
+}
 
 interface AuthFieldProps extends Omit<TextInputProps, 'style'> {
   label: string;
@@ -14,6 +33,10 @@ interface AuthFieldProps extends Omit<TextInputProps, 'style'> {
   hint?: string;
   error?: string;
   inputRef?: RefObject<TextInput | null>;
+  /** Grey helper line under the field (hidden while an error shows). */
+  helper?: string;
+  /** Button at the right end of the field (e.g. "Verify" on an email field). */
+  action?: AuthFieldAction;
   /** Renders an Eye/EyeOff toggle and masks the value. */
   password?: boolean;
 }
@@ -26,6 +49,8 @@ export function AuthField({
   error,
   inputRef,
   password = false,
+  action,
+  helper,
   onFocus,
   onBlur,
   ...rest
@@ -34,12 +59,40 @@ export function AuthField({
   const [hidden, setHidden] = useState(password);
   const ToggleIcon = hidden ? EyeOff : Eye;
 
+  // The action (e.g. "Verify") sits at the right end of the label row, so a long value in the field is never squeezed.
+  const actionNode = action ? (
+    action.done ? (
+      <View style={fieldAction.done} accessibilityLabel={action.doneLabel ?? 'Done'}>
+        <CheckCircle2 size={16} color={DONE_GREEN} strokeWidth={2.2} />
+        <Text style={fieldAction.doneText}>{action.doneLabel ?? 'Verified'}</Text>
+      </View>
+    ) : (
+      <Pressable
+        onPress={action.onPress}
+        disabled={action.disabled || action.loading}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={action.label}
+        accessibilityState={{ disabled: !!(action.disabled || action.loading) }}
+        style={fieldAction.button}
+      >
+        {action.loading ? (
+          <ActivityIndicator size="small" color={LINK} />
+        ) : (
+          <Text style={[fieldAction.text, action.disabled && fieldAction.textDisabled]}>
+            {action.label}
+          </Text>
+        )}
+      </Pressable>
+    )
+  ) : null;
+
   return (
     <View style={styles.field}>
-      {hint ? (
-        <View style={styles.labelRow}>
+      {hint || actionNode ? (
+        <View style={[styles.labelRow, !!actionNode && fieldAction.labelRowCentered]}>
           <Text style={styles.labelInRow}>{label}</Text>
-          <Text style={styles.labelHint}>{hint}</Text>
+          {actionNode ?? <Text style={styles.labelHint}>{hint}</Text>}
         </View>
       ) : (
         <Text style={styles.label}>{label}</Text>
@@ -79,7 +132,30 @@ export function AuthField({
           </Pressable>
         )}
       </View>
-      {!!error && <Text style={styles.fieldError}>{error}</Text>}
+      {error ? (
+        <Text style={styles.fieldError}>{error}</Text>
+      ) : helper ? (
+        <Text style={styles.fieldHelper}>{helper}</Text>
+      ) : null}
     </View>
   );
 }
+
+const DONE_GREEN = '#15803D';
+
+const fieldAction = StyleSheet.create({
+  labelRowCentered: { alignItems: 'center', marginBottom: 6, minHeight: 28 },
+  button: {
+    minWidth: 60,
+    height: 28,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(29, 78, 216, 0.09)',
+  },
+  text: { fontSize: 13, fontWeight: '700', color: LINK },
+  textDisabled: { opacity: 0.45 },
+  done: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  doneText: { fontSize: 13, fontWeight: '700', color: DONE_GREEN },
+});

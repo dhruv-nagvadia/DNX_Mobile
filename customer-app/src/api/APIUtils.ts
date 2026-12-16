@@ -66,6 +66,8 @@ export default BASE_URL;
 
 export const endpoints = {
   // Auth — customer accounts (USER); refresh/me are shared/token-based
+  sendEmailCode: '/customer/auth/email/send-code',
+  verifyEmailCode: '/customer/auth/email/verify-code',
   register: '/customer/auth/register',
   login: '/customer/auth/login',
   forgotPassword: '/customer/auth/forgot-password',

@@ -13,6 +13,7 @@ import DEBUG_LOGGER, { ERROR } from '@/utils/DebugLogger';
 import { RegisterErrors, RegisterForm, RegisterScreenNavigationProp } from './types';
 import { validateRegister } from './validation';
 import { apiErrorMessage, retryOnce } from '@/utils/apiError';
+import { useEmailVerification } from '@/hooks/useEmailVerification';
 
 const FILE = 'useRegisterScreen';
 
@@ -20,7 +21,9 @@ const FILE = 'useRegisterScreen';
 export function useRegisterScreen() {
   const navigation = useNavigation<RegisterScreenNavigationProp>();
   const dispatch = useAppDispatch();
-  const [register, { isLoading }] = useRegisterMutation();
+  const [register, { isLoading: registering }] = useRegisterMutation();
+  const verification = useEmailVerification();
+  const isLoading = registering;
 
   const [form, setForm] = useState<RegisterForm>({
     fullName: '',
@@ -44,20 +47,15 @@ export function useRegisterScreen() {
     [form],
   );
 
-  const onSubmit = useCallback(async () => {
-    setServerError(null);
-    const validationErrors = validateRegister(form);
-    setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) {
-      return;
-    }
-
-    try {
+  /** Creates the account (after the email check, when the server asks for one) and signs the person in. */
+  const createAccount = useCallback(
+    async (emailToken?: string) => {
       const payload = {
         fullName: form.fullName.trim(),
         email: form.email.trim(),
         phone: form.phone.trim() || undefined,
         password: form.password,
+        emailToken,
       };
       // If the first try times out after the server already created the account, the retry is
       // signed straight in by the backend (same password) instead of failing with "already exists".
@@ -79,17 +77,72 @@ export function useRegisterScreen() {
           phone: result.phone,
         }),
       );
-    } catch (err) {
-      DEBUG_LOGGER('Registration failed', 'onSubmit', FILE, '58', ERROR);
-      setServerError(apiErrorMessage(err, 'Could not create your account. Please try again.'));
+    },
+    [form, register, dispatch],
+  );
+
+  const handleError = useCallback((err: unknown) => {
+    DEBUG_LOGGER('Registration failed', 'onSubmit', FILE, '58', ERROR);
+    setServerError(apiErrorMessage(err, 'Could not create your account. Please try again.'));
+  }, []);
+
+  /** "Verify" next to the email: checks the address looks right, then emails a code. */
+  const onVerifyEmail = useCallback(async () => {
+    setServerError(null);
+    const emailError = validateRegister(form).email;
+    if (emailError) {
+      setErrors((prev) => ({ ...prev, email: emailError }));
+      return;
     }
-  }, [form, register, dispatch]);
+    try {
+      await verification.sendCode(
+        form.email,
+        /^\d{10}$/.test(form.phone.trim()) ? form.phone.trim() : undefined,
+      );
+    } catch (err) {
+      handleError(err);
+    }
+  }, [form, verification, handleError]);
+
+  const onConfirmEmailCode = useCallback(async () => {
+    setServerError(null);
+    const ok = await verification.confirmCode(form.email);
+    // Clear a stale "verify first" message once it is done.
+    if (ok) setErrors((prev) => (prev.email ? { ...prev, email: undefined } : prev));
+  }, [form.email, verification]);
+
+  const onSubmit = useCallback(async () => {
+    setServerError(null);
+    const validationErrors = validateRegister(form);
+    // The details can't be saved until the email is confirmed (the server enforces this too).
+    if (!validationErrors.email && !verification.isVerified(form.email)) {
+      validationErrors.email = 'Please verify your email first';
+    }
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
+
+    try {
+      await createAccount(verification.tokenFor(form.email));
+    } catch (err) {
+      handleError(err);
+    }
+  }, [form, verification, createAccount, handleError]);
 
   const goToLogin = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
 
   return {
+    emailVerified: verification.isVerified(form.email),
+    emailAwaitingCode: verification.isAwaitingCode(form.email),
+    emailCode: verification.code,
+    emailCodeError: verification.codeError,
+    emailResendIn: verification.resendIn,
+    emailSending: verification.sending,
+    emailConfirming: verification.verifying,
+    onChangeEmailCode: verification.setCode,
+    onVerifyEmail,
+    onConfirmEmailCode,
     form,
     errors,
     serverError,

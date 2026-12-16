@@ -147,6 +147,11 @@ export const authStyles = StyleSheet.create({
     fontSize: ModernType.rowTitle,
     color: INK,
   },
+  fieldHelper: {
+    marginTop: 6,
+    fontSize: ModernType.secondary,
+    color: MUTED,
+  },
   fieldError: {
     marginTop: 6,
     fontSize: ModernType.secondary,
