@@ -3,12 +3,15 @@ import { useNavigation } from '@react-navigation/native';
 import { launchImageLibrary } from 'react-native-image-picker';
 
 import { useConfirm } from '@/components/ConfirmDialog';
-import { useCreateBusinessMutation, useUploadBusinessImagesMutation } from '@/redux/api/business/businessApi';
+import {
+  useCreateBusinessMutation,
+  useUploadBusinessImagesMutation,
+} from '@/redux/api/business/businessApi';
 import { useGetCategoriesQuery } from '@/redux/api/category/categoryApi';
 import { Business, BusinessType } from '@/redux/api/business/types';
 import { ROUTES } from '@/navigation/routes';
 import { lookupPincode } from '@/utils/pincode';
-import { getDeviceLocation } from '@/utils/location';
+import type { PickedLocation } from '@/components/LocationPickerModal';
 
 import { MAX_IMAGES } from '../BusinessPhotosScreen/useBusinessPhotosScreen';
 import {
@@ -80,44 +83,52 @@ export function useBusinessCreateScreen() {
   const [pinMatch, setPinMatch] = useState<{ city: string; state: string } | null>(null);
   const [autoFilled, setAutoFilled] = useState({ city: false, state: false });
 
-  // "Use my current location" — GPS coordinates saved with the business (so it
-  // shows on the map / in "nearest" search) plus a best-effort address fill.
+  // The map picker: the coordinates saved with the business (so it shows on the map / in "nearest"
+  // search) and the address that goes with the chosen spot.
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [locating, setLocating] = useState(false);
-  const locateMe = useCallback(async () => {
-    setLocating(true);
-    const loc = await getDeviceLocation();
-    setLocating(false);
-    if (!loc) {
-      notify({
-        title: "Couldn't get your location",
-        message: 'Allow location access for Saral in your phone settings, turn on GPS, then try again.',
-        tone: 'warning',
-      });
-      return;
-    }
-    setCoords({ lat: loc.lat, lng: loc.lng });
-    // Fill only empty fields — never overwrite what the owner typed.
+  const [mapOpen, setMapOpen] = useState(false);
+  const [pinnedAddress, setPinnedAddress] = useState('');
+  const openMap = useCallback(() => setMapOpen(true), []);
+  const closeMap = useCallback(() => setMapOpen(false), []);
+  const applyPickedLocation = useCallback((picked: PickedLocation) => {
+    setMapOpen(false);
+    setCoords({ lat: picked.lat, lng: picked.lng });
+    setErrors((prev) => ({
+      ...prev,
+      location: undefined,
+      addressLine: undefined,
+      postalCode: undefined,
+      city: undefined,
+      state: undefined,
+    }));
+    setPinnedAddress(
+      [picked.address, picked.city, picked.state, picked.postalCode].filter(Boolean).join(', '),
+    );
+    // The map is the source of truth for where the business is, so its address replaces what was
+    // typed; every field stays editable afterwards.
     setForm((prev) => ({
       ...prev,
-      addressLine: prev.addressLine.trim() ? prev.addressLine : loc.address ?? prev.addressLine,
-      postalCode: prev.postalCode.trim() ? prev.postalCode : loc.postalCode ?? prev.postalCode,
-      city: prev.city.trim() ? prev.city : loc.city ?? prev.city,
-      state: prev.state.trim() ? prev.state : loc.state ?? prev.state,
+      addressLine: picked.address ?? prev.addressLine,
+      postalCode: picked.postalCode ?? prev.postalCode,
+      city: picked.city ?? prev.city,
+      state: picked.state ?? prev.state,
     }));
     setAutoFilled((prev) => ({
-      city: prev.city || (!cityRef.current.trim() && !!loc.city),
-      state: prev.state || (!stateRef.current.trim() && !!loc.state),
+      city: picked.city ? true : prev.city,
+      state: picked.state ? true : prev.state,
     }));
-  }, [notify]);
-
-  const onChange = useCallback(<K extends keyof BusinessCreateForm>(key: K, value: BusinessCreateForm[K]) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-    setErrors((prev) => ({ ...prev, [key]: undefined }));
-    if (key === 'city' || key === 'state') {
-      setAutoFilled((prev) => ({ ...prev, [key]: false }));
-    }
   }, []);
+
+  const onChange = useCallback(
+    <K extends keyof BusinessCreateForm>(key: K, value: BusinessCreateForm[K]) => {
+      setForm((prev) => ({ ...prev, [key]: value }));
+      setErrors((prev) => ({ ...prev, [key]: undefined }));
+      if (key === 'city' || key === 'state') {
+        setAutoFilled((prev) => ({ ...prev, [key]: false }));
+      }
+    },
+    [],
+  );
 
   // Latest values for the async lookup below, without re-running it on every keystroke.
   const cityRef = useRef(form.city);
@@ -159,7 +170,9 @@ export function useBusinessCreateScreen() {
   }, [pin]);
 
   const setType = useCallback((type: BusinessType) => {
-    setForm((prev) => (prev.type === type ? prev : { ...prev, type, categoryId: '', subcategoryId: '' }));
+    setForm((prev) =>
+      prev.type === type ? prev : { ...prev, type, categoryId: '', subcategoryId: '' },
+    );
   }, []);
 
   const setCategory = useCallback((categoryId: string) => {
@@ -168,10 +181,14 @@ export function useBusinessCreateScreen() {
   }, []);
 
   // ── Deposit stepper ─────────────────────────────────────────────────────
-  const depositValue = Number(form.depositPercent) > 0 ? Number(form.depositPercent) : DEFAULT_DEPOSIT;
+  const depositValue =
+    Number(form.depositPercent) > 0 ? Number(form.depositPercent) : DEFAULT_DEPOSIT;
   const changeDeposit = useCallback(
     (direction: -1 | 1) => {
-      const nextValue = Math.min(DEPOSIT_MAX, Math.max(DEPOSIT_MIN, depositValue + direction * DEPOSIT_STEP));
+      const nextValue = Math.min(
+        DEPOSIT_MAX,
+        Math.max(DEPOSIT_MIN, depositValue + direction * DEPOSIT_STEP),
+      );
       onChange('depositPercent', String(nextValue));
     },
     [depositValue, onChange],
@@ -188,7 +205,13 @@ export function useBusinessCreateScreen() {
       });
       return;
     }
-    const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: remaining, quality: 0.8, maxWidth: 1600, maxHeight: 1600 });
+    const result = await launchImageLibrary({
+      mediaType: 'photo',
+      selectionLimit: remaining,
+      quality: 0.8,
+      maxWidth: 1600,
+      maxHeight: 1600,
+    });
     if (result.didCancel || !result.assets?.length) {
       return;
     }
@@ -251,9 +274,23 @@ export function useBusinessCreateScreen() {
           next.email = 'Enter a valid email';
         }
       }
+      if (id === 'location') {
+        // Required: customers find the business, and get directions, from this pin.
+        if (!coords) {
+          next.location =
+            'Set your exact location first: tap “Choose on map”, then use your current location if you are at your business, or search for the place.';
+        }
+        if (!form.addressLine.trim()) next.addressLine = 'Address is required';
+        if (!form.postalCode.trim()) next.postalCode = 'PIN code is required';
+        else if (!/^\d{6}$/.test(form.postalCode.trim())) {
+          next.postalCode = 'Enter a valid 6-digit PIN code';
+        }
+        if (!form.city.trim()) next.city = 'City is required';
+        if (!form.state.trim()) next.state = 'State is required';
+      }
       return next;
     },
-    [form, subcategories.length],
+    [form, subcategories.length, coords],
   );
 
   const stepId = BUSINESS_CREATE_STEPS[step];
@@ -277,7 +314,9 @@ export function useBusinessCreateScreen() {
 
   /** Anything entered yet? Decides whether ✕ asks before discarding. */
   const isDirty = useMemo(
-    () => photos.length > 0 || (Object.keys(EMPTY) as (keyof BusinessCreateForm)[]).some((k) => form[k] !== EMPTY[k]),
+    () =>
+      photos.length > 0 ||
+      (Object.keys(EMPTY) as (keyof BusinessCreateForm)[]).some((k) => form[k] !== EMPTY[k]),
     [form, photos.length],
   );
 
@@ -304,10 +343,17 @@ export function useBusinessCreateScreen() {
     setServerError(null);
     const typeErrors = validateStep('type');
     const detailErrors = validateStep('details');
-    const allErrors = { ...typeErrors, ...detailErrors };
+    const locationErrors = validateStep('location');
+    const allErrors = { ...typeErrors, ...detailErrors, ...locationErrors };
     if (Object.keys(allErrors).length > 0) {
       setErrors(allErrors);
-      setStep(typeErrors.categoryId || typeErrors.subcategoryId ? 0 : 1);
+      setStep(
+        Object.keys(typeErrors).length > 0
+          ? 0
+          : Object.keys(detailErrors).length > 0
+            ? 1
+            : BUSINESS_CREATE_STEPS.indexOf('location'),
+      );
       return;
     }
 
@@ -343,14 +389,19 @@ export function useBusinessCreateScreen() {
         for (let i = 0; i < photos.length; i += 8) {
           const formData = new FormData();
           photos.slice(i, i + 8).forEach((photo) => {
-            formData.append('images', { uri: photo.uri, name: photo.name, type: photo.type } as unknown as Blob);
+            formData.append('images', {
+              uri: photo.uri,
+              name: photo.name,
+              type: photo.type,
+            } as unknown as Blob);
           });
           business = await uploadImages({ id: business.id, formData }).unwrap();
         }
       } catch {
         notify({
           title: 'Photos not uploaded',
-          message: "Business created, but photos couldn't be uploaded — add them from the Photos screen.",
+          message:
+            "Business created, but photos couldn't be uploaded — add them from the Photos screen.",
           tone: 'warning',
         });
       }
@@ -400,8 +451,12 @@ export function useBusinessCreateScreen() {
     pinMatch,
     autoFilled,
     locationSaved: !!coords,
-    locating,
-    locateMe,
+    pinnedAddress,
+    pinnedCoords: coords,
+    mapOpen,
+    openMap,
+    closeMap,
+    applyPickedLocation,
     setType,
     setCategory,
     categoriesForType,

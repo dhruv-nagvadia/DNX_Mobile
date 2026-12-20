@@ -35,11 +35,17 @@ import {
 import type { LucideIcon } from 'lucide-react-native';
 
 import { GradientBackground } from '@/components/GradientBackground';
+import { LocationPickerModal } from '@/components/LocationPickerModal';
 import { Pill } from '@/components/Pill';
 import { Color, Spacing } from '@/utils/Theme';
 import { INK, LINK, PILL, TINT } from '@/utils/modernTheme';
 
-import { DEPOSIT_MAX, DEPOSIT_MIN, MAX_PHOTOS, useBusinessCreateScreen } from './useBusinessCreateScreen';
+import {
+  DEPOSIT_MAX,
+  DEPOSIT_MIN,
+  MAX_PHOTOS,
+  useBusinessCreateScreen,
+} from './useBusinessCreateScreen';
 import { BusinessCreateStepId } from './types';
 import { categoryIcon } from './categoryIcon';
 import { DoneView, HoursRequiredView } from './DoneView';
@@ -102,7 +108,15 @@ interface PayCardProps {
   children?: React.ReactNode;
 }
 
-function PayCard({ icon: Icon, title, desc, value, onValueChange, alwaysOn, children }: PayCardProps) {
+function PayCard({
+  icon: Icon,
+  title,
+  desc,
+  value,
+  onValueChange,
+  alwaysOn,
+  children,
+}: PayCardProps) {
   return (
     <View style={styles.payCard}>
       <View style={styles.payIcon}>
@@ -143,8 +157,12 @@ export default function BusinessCreateScreen() {
     pinMatch,
     autoFilled,
     locationSaved,
-    locating,
-    locateMe,
+    pinnedAddress,
+    pinnedCoords,
+    mapOpen,
+    openMap,
+    closeMap,
+    applyPickedLocation,
     setType,
     setCategory,
     categoriesForType,
@@ -254,7 +272,11 @@ export default function BusinessCreateScreen() {
           >
             <Text style={styles.primaryText}>Go to business</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.outlineBtn} onPress={backToList} accessibilityRole="button">
+          <TouchableOpacity
+            style={styles.outlineBtn}
+            onPress={backToList}
+            accessibilityRole="button"
+          >
             <Text style={styles.outlineText}>Back to My Businesses</Text>
           </TouchableOpacity>
         </View>
@@ -342,14 +364,22 @@ export default function BusinessCreateScreen() {
                     return (
                       <TouchableOpacity
                         key={c.id}
-                        style={[styles.tile, { borderColor: tint.border }, selected && styles.tileOn]}
+                        style={[
+                          styles.tile,
+                          { borderColor: tint.border },
+                          selected && styles.tileOn,
+                        ]}
                         activeOpacity={0.85}
                         onPress={() => setCategory(c.id)}
                         accessibilityRole="radio"
                         accessibilityState={{ selected }}
                       >
                         <GradientBackground colors={tint.colors} />
-                        <Icon size={22} color={selected ? BRAND_BLUE : tint.icon} strokeWidth={1.8} />
+                        <Icon
+                          size={22}
+                          color={selected ? BRAND_BLUE : tint.icon}
+                          strokeWidth={1.8}
+                        />
                         <Text style={styles.tileLabel} numberOfLines={2}>
                           {c.name}
                         </Text>
@@ -382,12 +412,16 @@ export default function BusinessCreateScreen() {
                           accessibilityRole="radio"
                           accessibilityState={{ selected }}
                         >
-                          <Text style={[styles.chipText, selected && styles.chipTextOn]}>{s.name}</Text>
+                          <Text style={[styles.chipText, selected && styles.chipTextOn]}>
+                            {s.name}
+                          </Text>
                         </TouchableOpacity>
                       );
                     })}
                   </View>
-                  {!!errors.subcategoryId && <Text style={styles.fieldError}>{errors.subcategoryId}</Text>}
+                  {!!errors.subcategoryId && (
+                    <Text style={styles.fieldError}>{errors.subcategoryId}</Text>
+                  )}
                 </>
               )}
             </>
@@ -465,7 +499,10 @@ export default function BusinessCreateScreen() {
                   <>
                     <View style={styles.stepper}>
                       <TouchableOpacity
-                        style={[styles.stepperBtn, depositValue <= DEPOSIT_MIN && styles.stepperBtnDisabled]}
+                        style={[
+                          styles.stepperBtn,
+                          depositValue <= DEPOSIT_MIN && styles.stepperBtnDisabled,
+                        ]}
                         onPress={() => changeDeposit(-1)}
                         disabled={depositValue <= DEPOSIT_MIN}
                         accessibilityRole="button"
@@ -475,7 +512,10 @@ export default function BusinessCreateScreen() {
                       </TouchableOpacity>
                       <Text style={styles.stepperValue}>{depositValue}%</Text>
                       <TouchableOpacity
-                        style={[styles.stepperBtn, depositValue >= DEPOSIT_MAX && styles.stepperBtnDisabled]}
+                        style={[
+                          styles.stepperBtn,
+                          depositValue >= DEPOSIT_MAX && styles.stepperBtnDisabled,
+                        ]}
                         onPress={() => changeDeposit(1)}
                         disabled={depositValue >= DEPOSIT_MAX}
                         accessibilityRole="button"
@@ -509,7 +549,9 @@ export default function BusinessCreateScreen() {
 
               <View style={styles.infoBox}>
                 <Info size={20} color={BRAND_BLUE} strokeWidth={2} />
-                <Text style={styles.infoText}>Change these any time from your business settings.</Text>
+                <Text style={styles.infoText}>
+                  Change these any time from your business settings.
+                </Text>
               </View>
             </>
           )}
@@ -522,8 +564,8 @@ export default function BusinessCreateScreen() {
                 <Pill label="Optional" colors={PILL.grey} style={styles.optionalPill} />
               </View>
               <Text style={styles.stepSubtitle}>
-                Add photos of your {isStore ? 'store' : 'business'}, interior, work setup or storefront. The first
-                photo is your cover.
+                Add photos of your {isStore ? 'store' : 'business'}, interior, work setup or
+                storefront. The first photo is your cover.
               </Text>
 
               <View style={styles.usageStrip}>
@@ -541,7 +583,9 @@ export default function BusinessCreateScreen() {
                       <Pill
                         label="Cover"
                         colors={COVER_PILL}
-                        icon={<Star size={12} color={Color.white} fill={Color.white} strokeWidth={2} />}
+                        icon={
+                          <Star size={12} color={Color.white} fill={Color.white} strokeWidth={2} />
+                        }
                         style={styles.coverPill}
                       />
                     ) : (
@@ -595,13 +639,54 @@ export default function BusinessCreateScreen() {
             <>
               <View style={styles.stepTitleRow}>
                 <Text style={styles.stepTitle}>Where are you?</Text>
-                <Pill label="Optional" colors={PILL.grey} style={styles.optionalPill} />
               </View>
-              <Text style={styles.stepSubtitle}>Add your business address so customers can find you easily.</Text>
-              <Field label="Address" value={form.addressLine} onChangeText={(v) => onChange('addressLine', v)} />
+              <Text style={styles.stepSubtitle}>
+                Add your business address so customers can find you easily.
+              </Text>
+              <View style={styles.pinCard}>
+                <View style={styles.pinCardHead}>
+                  <MapPin size={20} color={INK} />
+                  <View style={styles.pinCardText}>
+                    <Text style={styles.pinCardTitle}>Set your exact location</Text>
+                    <Text style={styles.pinCardSub}>
+                      At your business now? Open the map and tap “My location” for the most precise
+                      spot. Not there, or location access is off? Search for the place on the map
+                      instead. This is required — you can’t continue without it.
+                    </Text>
+                  </View>
+                </View>
+                <TouchableOpacity
+                  style={styles.locateBtn}
+                  onPress={openMap}
+                  accessibilityRole="button"
+                >
+                  <LocateFixed size={18} color={LINK} />
+                  <Text style={styles.locateBtnText}>
+                    {locationSaved ? 'Change location on map' : 'Choose on map'}
+                  </Text>
+                </TouchableOpacity>
+                {locationSaved && (
+                  <View style={styles.locationSaved}>
+                    <Check size={16} color={PILL.green.fg} />
+                    <Text style={styles.locationSavedText} numberOfLines={2}>
+                      {pinnedAddress ? `Pinned: ${pinnedAddress}` : 'Location saved'}
+                    </Text>
+                  </View>
+                )}
+                {!!errors.location && <Text style={styles.fieldError}>{errors.location}</Text>}
+              </View>
+              <Field
+                label="Address"
+                required
+                value={form.addressLine}
+                onChangeText={(v) => onChange('addressLine', v)}
+                error={errors.addressLine}
+              />
               <View style={styles.pinRow}>
                 <Field
                   label="PIN code"
+                  required
+                  error={errors.postalCode}
                   keyboardType="number-pad"
                   maxLength={6}
                   value={form.postalCode}
@@ -620,6 +705,8 @@ export default function BusinessCreateScreen() {
               <View style={styles.pairRow}>
                 <Field
                   label="City"
+                  required
+                  error={errors.city}
                   labelHint={autoFilled.city ? 'Auto-filled' : undefined}
                   value={form.city}
                   onChangeText={(v) => onChange('city', v)}
@@ -627,37 +714,19 @@ export default function BusinessCreateScreen() {
                 />
                 <Field
                   label="State"
+                  required
+                  error={errors.state}
                   labelHint={autoFilled.state ? 'Auto-filled' : undefined}
                   value={form.state}
                   onChangeText={(v) => onChange('state', v)}
                   containerStyle={styles.flex}
                 />
               </View>
-              <View style={styles.pinCard}>
-                <View style={styles.pinCardHead}>
-                  <MapPin size={20} color={INK} />
-                  <View style={styles.pinCardText}>
-                    <Text style={styles.pinCardTitle}>Pin your location</Text>
-                    <Text style={styles.pinCardSub}>Set the exact location on the map for better accuracy.</Text>
-                  </View>
-                </View>
-                <TouchableOpacity
-                  style={styles.locateBtn}
-                  onPress={locateMe}
-                  disabled={locating}
-                  accessibilityRole="button"
-                >
-                  {locating ? <ActivityIndicator color={LINK} /> : <LocateFixed size={18} color={LINK} />}
-                  <Text style={styles.locateBtnText}>
-                    {locating ? 'Locating…' : locationSaved ? 'Update my location' : 'Use my current location'}
-                  </Text>
-                </TouchableOpacity>
-                {locationSaved && (
-                  <View style={styles.locationSaved}>
-                    <Check size={16} color={PILL.green.fg} />
-                    <Text style={styles.locationSavedText}>Location saved</Text>
-                  </View>
-                )}
+              <View style={styles.addressNote}>
+                <Text style={styles.addressNoteTitle}>Please check your address before continuing.</Text>
+                <Text style={styles.addressNoteText}>
+                  This free map may only show the nearby area or city for the spot you pinned, not your exact shop address. Edit the address above so it is complete (shop or building, street, area), and move the pin if it isn’t on your exact location.
+                </Text>
               </View>
             </>
           )}
@@ -696,6 +765,13 @@ export default function BusinessCreateScreen() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
+
+      <LocationPickerModal
+        visible={mapOpen}
+        initial={pinnedCoords}
+        onClose={closeMap}
+        onConfirm={applyPickedLocation}
+      />
     </View>
   );
 }

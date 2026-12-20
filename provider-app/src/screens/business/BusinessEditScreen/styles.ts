@@ -1,6 +1,17 @@
 import { StyleSheet } from 'react-native';
 import { Color, FontWeight, Spacing } from '@/utils/Theme';
-import { ACTION, CARD_BORDER, CARD_SHADOW, INK, ModernRadius, ModernSize, ModernType, PAGE_BG } from '@/utils/modernTheme';
+import {
+  ACTION,
+  CARD_BORDER,
+  CARD_SHADOW,
+  INK,
+  LINK,
+  ModernRadius,
+  ModernSize,
+  ModernType,
+  PAGE_BG,
+  PILL,
+} from '@/utils/modernTheme';
 
 const INPUT_BORDER = '#E3E8F0';
 
@@ -61,6 +72,33 @@ export const styles = StyleSheet.create({
     borderRadius: ModernSize.controlRadius,
     paddingHorizontal: Spacing.md - 2,
   },
+  addressNote: {
+    gap: 4,
+    padding: Spacing.md,
+    borderRadius: ModernSize.controlRadius,
+    backgroundColor: PILL.yellow.bg,
+  },
+  addressNoteTitle: {
+    fontSize: ModernType.secondary,
+    fontWeight: FontWeight.bold,
+    color: PILL.yellow.fg,
+  },
+  addressNoteText: {
+    fontSize: ModernType.caption,
+    color: PILL.yellow.fg,
+  },
+  locationNote: {
+    fontSize: ModernType.caption,
+    color: Color.textSecondary,
+  },
+  inputRowError: {
+    borderColor: Color.error,
+  },
+  fieldError: {
+    marginTop: 4,
+    fontSize: ModernType.caption,
+    color: Color.error,
+  },
   inputRowMultiline: {
     alignItems: 'flex-start',
     paddingVertical: Spacing.sm + 2,
@@ -80,6 +118,31 @@ export const styles = StyleSheet.create({
   },
   address: {
     minHeight: ModernSize.control,
+  },
+  mapBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    height: ModernSize.control,
+    borderRadius: ModernRadius.button,
+    borderWidth: 1.5,
+    borderColor: LINK,
+  },
+  mapBtnText: {
+    fontSize: ModernType.body,
+    fontWeight: FontWeight.semibold,
+    color: LINK,
+  },
+  pinnedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  pinnedText: {
+    flex: 1,
+    fontSize: ModernType.secondary,
+    color: PILL.green.fg,
   },
   trailing: {
     paddingLeft: Spacing.sm,

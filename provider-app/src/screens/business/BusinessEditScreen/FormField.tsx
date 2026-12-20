@@ -9,6 +9,8 @@ interface FormFieldProps extends TextInputProps {
   label: string;
   required?: boolean;
   hint?: string;
+  /** Message shown under the input, which also turns its border red. */
+  error?: string;
   /** Icon shown inside the input, on the right (e.g. a map pin). */
   trailing?: ReactNode;
 }
@@ -18,7 +20,7 @@ interface FormFieldProps extends TextInputProps {
  * can't render a red required "*" or a trailing icon, and it's used across
  * many other screens, so this keeps the redesign local.
  */
-export function FormField({ label, required, hint, trailing, multiline, style, onFocus, onBlur, ...rest }: FormFieldProps) {
+export function FormField({ label, required, hint, error, trailing, multiline, style, onFocus, onBlur, ...rest }: FormFieldProps) {
   const [focused, setFocused] = useState(false);
 
   return (
@@ -27,7 +29,7 @@ export function FormField({ label, required, hint, trailing, multiline, style, o
         {label}
         {required && <Text style={styles.required}> *</Text>}
       </Text>
-      <View style={[styles.inputRow, multiline && styles.inputRowMultiline, focused && styles.inputRowFocused]}>
+      <View style={[styles.inputRow, multiline && styles.inputRowMultiline, focused && styles.inputRowFocused, !!error && styles.inputRowError]}>
         <TextInput
           style={[styles.input, multiline && styles.inputMultiline, style]}
           placeholderTextColor={Color.placeholder}
@@ -46,6 +48,7 @@ export function FormField({ label, required, hint, trailing, multiline, style, o
         />
         {!!trailing && <View style={styles.trailing}>{trailing}</View>}
       </View>
+      {!!error && <Text style={styles.fieldError}>{error}</Text>}
       {!!hint && <Text style={styles.hint}>{hint}</Text>}
     </View>
   );

@@ -29,7 +29,8 @@ export interface BusinessCreateForm {
   partialPayEnabled: boolean;
 }
 
-export type BusinessCreateErrors = Partial<Record<keyof BusinessCreateForm, string>>;
+/** `location` is the map pin, which isn't a form field of its own. */
+export type BusinessCreateErrors = Partial<Record<keyof BusinessCreateForm | 'location', string>>;
 
 /** A photo picked from the library, waiting to be uploaded once the business exists. */
 export interface LocalPhoto {

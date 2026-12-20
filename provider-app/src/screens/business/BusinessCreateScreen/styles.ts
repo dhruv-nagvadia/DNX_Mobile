@@ -316,6 +316,21 @@ export const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   // "Pin your location" card (current-location button + saved pill).
+  addressNote: {
+    gap: 4,
+    padding: Spacing.md,
+    borderRadius: ModernRadius.card,
+    backgroundColor: PILL.yellow.bg,
+  },
+  addressNoteTitle: {
+    fontSize: ModernType.secondary,
+    fontWeight: FontWeight.bold,
+    color: PILL.yellow.fg,
+  },
+  addressNoteText: {
+    fontSize: ModernType.caption,
+    color: PILL.yellow.fg,
+  },
   pinCard: {
     marginTop: Spacing.md,
     padding: ModernSize.cardPad,
