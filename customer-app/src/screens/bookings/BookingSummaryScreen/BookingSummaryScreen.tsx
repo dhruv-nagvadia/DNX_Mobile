@@ -11,7 +11,10 @@ import {
   MapPin,
   PartyPopper,
   Plus,
+  TriangleAlert,
 } from 'lucide-react-native';
+
+import { FREE_CANCEL_HOURS, isFreeCancellation } from '@/utils/refund';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { CategoryIcon } from '@/components/CategoryIcon';
@@ -258,10 +261,25 @@ export default function BookingSummaryScreen() {
         </View>
 
         {/* ── Cancellation note ────────────────────────────────────────── */}
-        <View style={styles.infoStrip}>
-          <Info size={18} color={LINK} strokeWidth={2} />
-          <Text style={styles.infoText}>Free cancellation until your slot starts.</Text>
-        </View>
+        {isFreeCancellation(start) ? (
+          <View style={styles.infoStrip}>
+            <Info size={18} color={LINK} strokeWidth={2} />
+            <Text style={styles.infoText}>
+              Cancel at least {FREE_CANCEL_HOURS} hours before your slot and get a full refund of
+              what you paid online. Cancelling later needs the business’s approval for a refund.
+            </Text>
+          </View>
+        ) : (
+          <View style={[styles.infoStrip, styles.infoStripWarn]}>
+            <TriangleAlert size={18} color="#C2410C" strokeWidth={2} />
+            <Text style={styles.infoText}>
+              This slot starts in less than {FREE_CANCEL_HOURS} hours, so if you cancel after paying
+              online you won’t be refunded automatically. You can request a refund — if the
+              business approves it you get the full amount back; if they decline, you won’t be
+              refunded.
+            </Text>
+          </View>
+        )}
       </ScrollView>
 
       {/* ── Sticky continue bar ────────────────────────────────────────── */}

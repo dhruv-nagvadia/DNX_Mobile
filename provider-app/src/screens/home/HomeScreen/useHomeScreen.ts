@@ -5,9 +5,11 @@ import {
   useGetAllCouponsQuery,
   useGetAllMyBookingsQuery,
   useGetMyBusinessesQuery,
+  useGetMyEarningsQuery,
   useGetMyOrdersQuery,
 } from '@/redux/api/business/businessApi';
 import { Business, DashboardBooking, BusinessOrder } from '@/redux/api/business/types';
+import { periodRange } from '@/screens/earnings/EarningsScreen/helpers';
 import { stockLevel } from '@/utils/units';
 
 import { AttentionItem, LowStockItem } from './types';
@@ -19,6 +21,7 @@ import { AttentionItem, LowStockItem } from './types';
  * always shows everything across every business at once).
  */
 const outstanding = (b: DashboardBooking) => b.amountMinor - (b.amountPaidMinor ?? 0);
+
 const needsCollection = (b: DashboardBooking) =>
   b.status !== 'CANCELLED' &&
   (b.paymentMethod === 'CASH' || b.paymentMethod === 'PARTIAL') &&
@@ -70,6 +73,28 @@ export function useHomeScreen() {
   const ordersData = ordersQuery.data;
   const businessesData = businesses.data;
 
+  // "You earn this month" comes from the same Earnings ledger as the Earnings screen, so the two
+  // always agree: only finished sales, counted on the day they finished, after Saral's commission and
+  // the online payment fee, in exact paise. The same stretch of last month drives the trend line.
+  const monthRange = useMemo(() => periodRange('month'), []);
+  const earnedQuery = useGetMyEarningsQuery(
+    { from: monthRange.from, to: monthRange.to },
+    { refetchOnMountOrArgChange: true },
+  );
+  const earnedBeforeQuery = useGetMyEarningsQuery(
+    { from: monthRange.prevFrom, to: monthRange.prevTo },
+    { refetchOnMountOrArgChange: true },
+  );
+  const earnedThisMonth = earnedQuery.data ? earnedQuery.data.summary.netMinor : null;
+  const earnedLastMonth = earnedBeforeQuery.data ? earnedBeforeQuery.data.summary.netMinor : null;
+  // null = nothing to compare (the UI shows no trend line rather than a misleading 0%/Infinity%).
+  const monthTrendPct =
+    earnedThisMonth !== null && earnedLastMonth !== null && earnedLastMonth > 0
+      ? ((earnedThisMonth - earnedLastMonth) / earnedLastMonth) * 100
+      : null;
+  const isNewMonthTrend =
+    earnedThisMonth !== null && earnedLastMonth !== null && earnedLastMonth <= 0 && earnedThisMonth > 0;
+
   const hasStore = useMemo(() => (businessesData ?? []).some((b) => b.type === 'STORE'), [businessesData]);
   const lowStock = useMemo(() => deriveLowStock(businessesData ?? []), [businessesData]);
 
@@ -81,11 +106,6 @@ export function useHomeScreen() {
     todayStart.setHours(0, 0, 0, 0);
     const todayEnd = new Date(todayStart);
     todayEnd.setDate(todayEnd.getDate() + 1);
-    const monthStart = new Date();
-    monthStart.setDate(1);
-    monthStart.setHours(0, 0, 0, 0);
-    const lastMonthStart = new Date(monthStart);
-    lastMonthStart.setMonth(lastMonthStart.getMonth() - 1);
 
     const active = bookings.filter((b) => b.status !== 'CANCELLED');
 
@@ -98,44 +118,31 @@ export function useHomeScreen() {
 
     const upcomingCount = active.filter((b) => new Date(b.endTime).getTime() >= now).length;
 
-    const attention: AttentionItem[] = active
-      .map((b) => ({ booking: b, confirm: b.status === 'PENDING', collect: needsCollection(b), due: outstanding(b) }))
-      .filter((i) => i.confirm || i.collect)
-      .sort((a, b) => new Date(a.booking.startTime).getTime() - new Date(b.booking.startTime).getTime());
+    const byStart = (a: AttentionItem, b: AttentionItem) =>
+      new Date(a.booking.startTime).getTime() - new Date(b.booking.startTime).getTime();
+    // Late-cancel refund requests are CANCELLED bookings, so they are not in `active`.
+    const refundRequests: AttentionItem[] = bookings
+      .filter((b) => b.refundRequestStatus === 'REQUESTED')
+      .map((b) => ({ booking: b, confirm: false, collect: false, refund: true, due: b.amountPaidMinor ?? 0 }))
+      .sort(byStart);
+    const attention: AttentionItem[] = [
+      ...refundRequests,
+      ...active
+        .map((b) => ({
+          booking: b,
+          confirm: b.status === 'PENDING',
+          collect: needsCollection(b),
+          refund: false,
+          due: outstanding(b),
+        }))
+        .filter((i) => i.confirm || i.collect)
+        .sort(byStart),
+    ];
 
     const openOrders = orders
       .filter(isOpenOrder)
       .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
     const orderAttentionCount = orders.filter((o) => o.status === 'PENDING' || orderNeedsCollection(o)).length;
-
-    const bookingRevenue = bookings
-      .filter((b) => new Date(b.startTime).getTime() >= monthStart.getTime())
-      .reduce((sum, b) => sum + (b.amountPaidMinor ?? 0), 0);
-    const orderRevenue = orders
-      .filter((o) => new Date(o.createdAt).getTime() >= monthStart.getTime())
-      .reduce((sum, o) => sum + (o.amountPaidMinor ?? 0), 0);
-    const collectedThisMonth = bookingRevenue + orderRevenue;
-
-    // Last calendar month's total, for the "vs last month" trend line.
-    const bookingRevenueLastMonth = bookings
-      .filter((b) => {
-        const t = new Date(b.startTime).getTime();
-        return t >= lastMonthStart.getTime() && t < monthStart.getTime();
-      })
-      .reduce((sum, b) => sum + (b.amountPaidMinor ?? 0), 0);
-    const orderRevenueLastMonth = orders
-      .filter((o) => {
-        const t = new Date(o.createdAt).getTime();
-        return t >= lastMonthStart.getTime() && t < monthStart.getTime();
-      })
-      .reduce((sum, o) => sum + (o.amountPaidMinor ?? 0), 0);
-    const collectedLastMonth = bookingRevenueLastMonth + orderRevenueLastMonth;
-
-    // null = nothing to compare (both months empty, or no prior-month data —
-    // the UI shows no trend line rather than a misleading 0%/Infinity%).
-    const monthTrendPct =
-      collectedLastMonth > 0 ? ((collectedThisMonth - collectedLastMonth) / collectedLastMonth) * 100 : null;
-    const isNewMonthTrend = collectedLastMonth === 0 && collectedThisMonth > 0;
 
     return {
       todays,
@@ -144,9 +151,6 @@ export function useHomeScreen() {
       openOrders,
       openOrdersCount: openOrders.length,
       needsActionCount: attention.length + orderAttentionCount,
-      collectedThisMonth,
-      monthTrendPct,
-      isNewMonthTrend,
       currency: bookings[0]?.currency ?? orders[0]?.currency ?? 'INR',
     };
   }, [bookingsData, ordersData]);
@@ -171,8 +175,10 @@ export function useHomeScreen() {
       bookingsQuery.refetch(),
       ordersQuery.refetch(),
       couponsQuery.refetch(),
+      earnedQuery.refetch(),
+      earnedBeforeQuery.refetch(),
     ]).finally(() => setRefreshing(false));
-  }, [businesses, bookingsQuery, ordersQuery, couponsQuery]);
+  }, [businesses, bookingsQuery, ordersQuery, couponsQuery, earnedQuery, earnedBeforeQuery]);
 
   return {
     currentUser,
@@ -185,6 +191,9 @@ export function useHomeScreen() {
     totalOffersCount: couponsData?.length ?? 0,
     refreshing,
     refresh,
+    earnedThisMonth,
+    monthTrendPct,
+    isNewMonthTrend,
     ...derived,
   };
 }

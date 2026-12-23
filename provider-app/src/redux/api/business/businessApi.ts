@@ -129,13 +129,13 @@ export const businessApi = createApi({
         data: { status, reason },
       }),
       transformResponse: (res: ApiEnvelope<BusinessOrder>) => res.data,
-      invalidatesTags: (_r, _e, { businessId }) => ['MyOrders', { type: 'MyBusiness', id: businessId }],
+      invalidatesTags: (_r, _e, { businessId }) => ['MyOrders', 'MyEarnings', { type: 'MyBusiness', id: businessId }],
     }),
 
     collectOrderPayment: builder.mutation<BusinessOrder, { orderId: string }>({
       query: ({ orderId }) => ({ endpoint: endpoints.myOrderCollect(orderId), method: 'post' }),
       transformResponse: (res: ApiEnvelope<BusinessOrder>) => res.data,
-      invalidatesTags: ['MyOrders'],
+      invalidatesTags: ['MyOrders', 'MyEarnings'],
     }),
 
     updateBookingStatus: builder.mutation<
@@ -148,7 +148,7 @@ export const businessApi = createApi({
         data: { status, reason },
       }),
       transformResponse: (res: ApiEnvelope<BusinessBooking>) => res.data,
-      invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusinessBookings', id }, 'AllBookings'],
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusinessBookings', id }, 'AllBookings', 'MyEarnings'],
     }),
 
     collectBookingPayment: builder.mutation<
@@ -162,7 +162,19 @@ export const businessApi = createApi({
       transformResponse: (
         res: ApiEnvelope<{ bookingId: string; paymentStatus: PaymentStatus; amountPaidMinor: number }>,
       ) => res.data,
-      invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusinessBookings', id }, 'AllBookings'],
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusinessBookings', id }, 'AllBookings', 'MyEarnings'],
+    }),
+
+    decideBookingRefund: builder.mutation<
+      unknown,
+      { id: string; bookingId: string; decision: 'APPROVE' | 'DECLINE'; reason?: string }
+    >({
+      query: ({ id, bookingId, decision, reason }) => ({
+        endpoint: endpoints.myBusinessBookingRefund(id, bookingId),
+        method: 'post',
+        data: { decision, reason },
+      }),
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusinessBookings', id }, 'AllBookings', 'MyEarnings'],
     }),
 
     setBusinessHours: builder.mutation<Business, { id: string; hours: BusinessHour[] }>({
@@ -413,6 +425,7 @@ export const {
   useCollectOrderPaymentMutation,
   useUpdateBookingStatusMutation,
   useCollectBookingPaymentMutation,
+  useDecideBookingRefundMutation,
   useSetBusinessHoursMutation,
   useGetDateHoursQuery,
   useSetDateHourMutation,

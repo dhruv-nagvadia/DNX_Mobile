@@ -21,12 +21,23 @@ export function useAttentionListScreen() {
   const attention = useMemo(() => {
     const bookings = bookingsQuery.data ?? [];
     const active = bookings.filter((b) => b.status !== 'CANCELLED');
+    const byStart = (a: AttentionItem, b: AttentionItem) =>
+      new Date(a.booking.startTime).getTime() - new Date(b.booking.startTime).getTime();
+    // Late-cancel refund requests are CANCELLED bookings, so they are not in `active`.
+    const refunds: AttentionItem[] = bookings
+      .filter((b) => b.refundRequestStatus === 'REQUESTED')
+      .map((b) => ({ booking: b, confirm: false, collect: false, refund: true, due: b.amountPaidMinor ?? 0 }))
+      .sort(byStart);
     const items: AttentionItem[] = active
-      .map((b) => ({ booking: b, confirm: b.status === 'PENDING', collect: needsCollection(b), due: outstanding(b) }))
+      .map((b) => ({
+        booking: b,
+        confirm: b.status === 'PENDING',
+        collect: needsCollection(b),
+        refund: false,
+        due: outstanding(b),
+      }))
       .filter((i) => i.confirm || i.collect);
-    return items.sort(
-      (a, b) => new Date(a.booking.startTime).getTime() - new Date(b.booking.startTime).getTime(),
-    );
+    return [...refunds, ...items.sort(byStart)];
   }, [bookingsQuery.data]);
 
   const refresh = useCallback(async () => {

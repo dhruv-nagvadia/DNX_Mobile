@@ -99,6 +99,9 @@ function bookingPaymentPill(b: DashboardBooking): {
     amountPaidMinor: b.amountPaidMinor,
     currency: b.currency,
   });
+  if (b.refundRequestStatus === 'REQUESTED') {
+    return { label: 'Refund requested', colors: PILL.orange, paid: false };
+  }
   switch (b.paymentStatus) {
     case 'REFUNDED':
       return { label: 'Refunded', colors: PILL.lavender, paid: false };

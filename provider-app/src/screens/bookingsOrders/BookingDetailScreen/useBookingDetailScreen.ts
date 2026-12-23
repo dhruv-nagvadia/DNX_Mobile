@@ -5,6 +5,7 @@ import { SHEET_CLOSE_MS } from '@/components/BottomSheet';
 import { notifyDialog } from '@/components/ConfirmDialog';
 import {
   useCollectBookingPaymentMutation,
+  useDecideBookingRefundMutation,
   useGetAllMyBookingsQuery,
   useUpdateBookingStatusMutation,
 } from '@/redux/api/business/businessApi';
@@ -37,10 +38,14 @@ export function useBookingDetailScreen() {
 
   const [updateBookingStatus] = useUpdateBookingStatusMutation();
   const [collectBookingPayment] = useCollectBookingPaymentMutation();
+  const [decideBookingRefund] = useDecideBookingRefundMutation();
   const [actionLoading, setActionLoading] = useState(false);
   const [reason, setReason] = useState('');
   const [showCancel, setShowCancel] = useState(false);
   const [showCollect, setShowCollect] = useState(false);
+  /** Which refund-request answer sheet is open (late-cancel rule). */
+  const [refundSheet, setRefundSheet] = useState<'APPROVE' | 'DECLINE' | null>(null);
+  const [refundNote, setRefundNote] = useState('');
 
   /** PATCH the booking's status; surfaces the server's reason when it refuses. */
   const setStatus = useCallback(
@@ -106,6 +111,30 @@ export function useBookingDetailScreen() {
     setShowCollect(false);
   }, [booking, collectBookingPayment]);
 
+  const openRefund = useCallback((decision: 'APPROVE' | 'DECLINE') => {
+    setRefundNote('');
+    setRefundSheet(decision);
+  }, []);
+  const closeRefund = useCallback(() => setRefundSheet(null), []);
+  const submitRefund = useCallback(async () => {
+    if (!booking || !refundSheet) {
+      return;
+    }
+    setActionLoading(true);
+    try {
+      await decideBookingRefund({
+        id: booking.provider.id,
+        bookingId: booking.id,
+        decision: refundSheet,
+        reason: refundSheet === 'DECLINE' ? refundNote.trim() || undefined : undefined,
+      }).unwrap();
+    } catch (err) {
+      setTimeout(() => alertFailure('Could not answer the refund request', err), SHEET_CLOSE_MS);
+    }
+    setActionLoading(false);
+    setRefundSheet(null);
+  }, [booking, refundSheet, refundNote, decideBookingRefund]);
+
   return {
     booking,
     isLoading,
@@ -127,6 +156,12 @@ export function useBookingDetailScreen() {
     openCollect,
     closeCollect,
     submitCollect,
+    refundSheet,
+    refundNote,
+    setRefundNote,
+    openRefund,
+    closeRefund,
+    submitRefund,
     goBack: () => navigation.goBack(),
   };
 }

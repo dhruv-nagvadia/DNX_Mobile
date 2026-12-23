@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Keyboard,
   Modal,
+  Platform,
   Pressable,
   StatusBar,
   Text,
@@ -10,12 +11,19 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import MapView, { PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { LocateFixed, MapPin, Search, X } from 'lucide-react-native';
 
 import { getDeviceLocation, reverseGeocode } from '@/utils/location';
-import { PlaceResult, searchPlaces } from '@/utils/placeSearch';
+import {
+  getPlaceDetails,
+  newSearchSession,
+  PlaceResult,
+  PlaceSuggestion,
+  searchPlaces,
+} from '@/utils/placeSearch';
 import { Color } from '@/utils/Theme';
 import { INK, LINK } from '@/utils/modernTheme';
 
@@ -43,6 +51,16 @@ interface LocationPickerModalProps {
 // Centre of India, shown until a spot is chosen.
 const INDIA = { lat: 22.8, lng: 79.6, zoom: 5 };
 const PICKED_ZOOM = 17;
+/** Below this the pin isn't precise enough to save, so moving the map doesn't set the location. */
+const MIN_PICK_ZOOM = 15;
+/** Centres closer than this (about 2 metres) count as the same spot. */
+const SAME_SPOT = 2e-5;
+
+/**
+ * Android shows a real Google map (react-native-maps; the key comes from ~/.gradle/gradle.properties).
+ * iOS keeps the Leaflet map inside a WebView. Set this to false to use the WebView map on Android too.
+ */
+const USE_NATIVE_GOOGLE_MAP = Platform.OS === 'android';
 
 const addressLine = (p: PickedLocation) =>
   [p.address, p.city, p.state, p.postalCode].filter(Boolean).join(', ');
@@ -59,11 +77,16 @@ export function LocationPickerModal({
 }: LocationPickerModalProps) {
   const insets = useSafeAreaInsets();
   const web = useRef<WebView<object>>(null);
+  const mapRef = useRef<MapView>(null);
+  // One id per search-then-pick; a fresh one starts after every pick.
+  const session = useRef(newSearchSession());
+  const [zoom, setZoom] = useState(5);
 
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<PlaceResult[]>([]);
+  const [results, setResults] = useState<PlaceSuggestion[]>([]);
   const [searching, setSearching] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [opening, setOpening] = useState(false);
 
   const [picked, setPicked] = useState<PickedLocation | null>(null);
   const [resolving, setResolving] = useState(false);
@@ -73,6 +96,9 @@ export function LocationPickerModal({
   // Search favours places near the pin; a ref so moving the map doesn't re-run the search.
   const nearRef = useRef<{ lat: number; lng: number } | undefined>(undefined);
   nearRef.current = picked ? { lat: picked.lat, lng: picked.lng } : (initial ?? undefined);
+  // The native map's listener reads the pin through a ref, so it always sees the latest spot.
+  const pickedRef = useRef<PickedLocation | null>(null);
+  pickedRef.current = picked;
 
   // Start fresh each time the screen opens; reopening on an existing business shows its pin.
   useEffect(() => {
@@ -83,6 +109,9 @@ export function LocationPickerModal({
     setMessage(null);
     setPicked(initial ? { lat: initial.lat, lng: initial.lng } : null);
     setResolving(false);
+    setOpening(false);
+    setZoom(initial ? PICKED_ZOOM : INDIA.zoom);
+    session.current = newSearchSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
@@ -94,6 +123,13 @@ export function LocationPickerModal({
   );
 
   const recenter = useCallback((lat: number, lng: number) => {
+    if (USE_NATIVE_GOOGLE_MAP) {
+      mapRef.current?.animateCamera(
+        { center: { latitude: lat, longitude: lng }, zoom: PICKED_ZOOM },
+        { duration: 350 },
+      );
+      return;
+    }
     web.current?.injectJavaScript(`window.setCenter(${lat}, ${lng}, ${PICKED_ZOOM}); true;`);
   }, []);
 
@@ -113,7 +149,7 @@ export function LocationPickerModal({
       }
       setPicked({ lat, lng, ...parts });
       setResolving(true);
-      const found = await reverseGeocode(lat, lng);
+      const found = await reverseGeocode(lat, lng, true);
       // A newer move arrived while this lookup ran — let that one win.
       if (request !== lookup.current) return;
       setPicked({
@@ -145,6 +181,46 @@ export function LocationPickerModal({
     [pin],
   );
 
+  // Native map: once it stops moving, the spot under the centre pin is the choice.
+  const onRegionDone = useCallback(
+    async (r: Region) => {
+      // The region's span only gives a rough zoom; the camera has the exact centre and zoom.
+      let lat = r.latitude;
+      let lng = r.longitude;
+      let z = Math.log2(360 / r.longitudeDelta);
+      try {
+        const cam = await mapRef.current?.getCamera();
+        if (cam) {
+          lat = cam.center.latitude;
+          lng = cam.center.longitude;
+          if (cam.zoom != null) z = cam.zoom;
+        }
+      } catch {
+        // Keep the values worked out from the region.
+      }
+      setZoom(z);
+      if (z < MIN_PICK_ZOOM) return;
+      const now = pickedRef.current;
+      // The map only moved to show the spot we already have — nothing new to report.
+      if (now && Math.abs(lat - now.lat) < SAME_SPOT && Math.abs(lng - now.lng) < SAME_SPOT) return;
+      Keyboard.dismiss();
+      setResults([]);
+      pin(lat, lng);
+    },
+    [pin],
+  );
+
+  // Native map: a tap brings that spot under the pin.
+  const onMapPress = useCallback(
+    (coordinate: { latitude: number; longitude: number }) => {
+      mapRef.current?.animateCamera(
+        { center: coordinate, ...(zoom < MIN_PICK_ZOOM ? { zoom: PICKED_ZOOM } : {}) },
+        { duration: 300 },
+      );
+    },
+    [zoom],
+  );
+
   // Debounced place search.
   useEffect(() => {
     const q = query.trim();
@@ -157,7 +233,7 @@ export function LocationPickerModal({
     let cancelled = false;
     setSearching(true);
     const timer = setTimeout(async () => {
-      const found = await searchPlaces(q, nearRef.current);
+      const found = await searchPlaces(q, nearRef.current, session.current);
       if (cancelled) return;
       setResults(found);
       setSearched(true);
@@ -170,12 +246,36 @@ export function LocationPickerModal({
   }, [query]);
 
   const choose = useCallback(
-    (p: PlaceResult) => {
+    async (s: PlaceSuggestion) => {
       Keyboard.dismiss();
+      setMessage(null);
+      let p: PlaceResult | null = null;
+      if (s.latitude != null && s.longitude != null) {
+        p = {
+          label: s.label,
+          latitude: s.latitude,
+          longitude: s.longitude,
+          address: s.address ?? null,
+          city: s.city ?? null,
+          state: s.state ?? null,
+          postalCode: s.postalCode ?? null,
+        };
+      } else if (s.placeId) {
+        setOpening(true);
+        p = await getPlaceDetails(s.placeId, session.current);
+        setOpening(false);
+      }
+      if (!p) {
+        setMessage('Could not open that place. Please try another result.');
+        return;
+      }
+      session.current = newSearchSession();
       setResults([]);
       setSearched(false);
       setQuery('');
       recenter(p.latitude, p.longitude);
+      // A Google place already came with its exact address, so skip the second lookup for it.
+      const exact = !!p.verified && !!p.city && !!p.postalCode;
       pin(
         p.latitude,
         p.longitude,
@@ -185,7 +285,7 @@ export function LocationPickerModal({
           state: p.state ?? undefined,
           postalCode: p.postalCode ?? undefined,
         },
-        true,
+        !exact,
       );
     },
     [pin, recenter],
@@ -243,8 +343,8 @@ export function LocationPickerModal({
               autoCorrect={false}
               accessibilityLabel="Search for your business location"
             />
-            {searching && <ActivityIndicator size="small" color={LINK} />}
-            {!!query && !searching && (
+            {(searching || opening) && <ActivityIndicator size="small" color={LINK} />}
+            {!!query && !searching && !opening && (
               <Pressable
                 onPress={() => setQuery('')}
                 hitSlop={10}
@@ -257,23 +357,60 @@ export function LocationPickerModal({
         </View>
 
         <View style={styles.mapWrap}>
-          {/* The library types its props as `WebViewProps & P` with P defaulting to undefined (= never); `object` fixes that. */}
-          <WebView<object>
-            ref={web}
-            source={{ html, baseUrl: 'https://localhost' }}
-            originWhitelist={['*']}
-            onMessage={onMessage}
-            javaScriptEnabled
-            domStorageEnabled
-            setSupportMultipleWindows={false}
-            style={styles.web}
-          />
+          {USE_NATIVE_GOOGLE_MAP ? (
+            <>
+              <MapView
+                ref={mapRef}
+                provider={PROVIDER_GOOGLE}
+                style={styles.web}
+                initialCamera={{
+                  center: {
+                    latitude: (initial ?? INDIA).lat,
+                    longitude: (initial ?? INDIA).lng,
+                  },
+                  zoom: initial ? PICKED_ZOOM : INDIA.zoom,
+                  heading: 0,
+                  pitch: 0,
+                }}
+                rotateEnabled={false}
+                pitchEnabled={false}
+                toolbarEnabled={false}
+                showsMyLocationButton={false}
+                onRegionChangeComplete={onRegionDone}
+                onPress={(e) => onMapPress(e.nativeEvent.coordinate)}
+              />
+              {(picked || zoom >= MIN_PICK_ZOOM) && (
+                <View pointerEvents="none" style={styles.centerPin}>
+                  <View style={styles.centerPinHead}>
+                    <View style={styles.centerPinDot} />
+                  </View>
+                </View>
+              )}
+              {zoom < MIN_PICK_ZOOM && (
+                <View pointerEvents="none" style={styles.zoomHint}>
+                  <Text style={styles.zoomHintText}>Zoom in to place the pin exactly</Text>
+                </View>
+              )}
+            </>
+          ) : (
+            // The library types its props as `WebViewProps & P` with P defaulting to undefined (= never); `object` fixes that.
+            <WebView<object>
+              ref={web}
+              source={{ html, baseUrl: 'https://localhost' }}
+              originWhitelist={['*']}
+              onMessage={onMessage}
+              javaScriptEnabled
+              domStorageEnabled
+              setSupportMultipleWindows={false}
+              style={styles.web}
+            />
+          )}
 
           {(results.length > 0 || (searched && !searching)) && (
             <View style={styles.results}>
               {results.map((r) => (
                 <TouchableOpacity
-                  key={`${r.latitude},${r.longitude}`}
+                  key={r.placeId ?? `${r.latitude},${r.longitude},${r.label}`}
                   style={styles.result}
                   onPress={() => choose(r)}
                   accessibilityRole="button"
@@ -284,15 +421,15 @@ export function LocationPickerModal({
                       {r.label}
                     </Text>
                     <Text style={styles.resultSub} numberOfLines={1}>
-                      {[r.city, r.state, r.postalCode].filter(Boolean).join(', ')}
+                      {r.detail ?? [r.city, r.state, r.postalCode].filter(Boolean).join(', ')}
                     </Text>
                   </View>
                 </TouchableOpacity>
               ))}
               {results.length === 0 && (
                 <Text style={styles.noResults}>
-                  Not on the map yet. Search a nearby area or landmark, then move the map until the
-                  pin is on your exact spot.
+                  Not found. Search a nearby area or landmark, then move the map until the pin is on
+                  your exact spot.
                 </Text>
               )}
             </View>

@@ -190,7 +190,7 @@ export default function HomeScreen() {
     openOrders,
     openOrdersCount,
     needsActionCount,
-    collectedThisMonth,
+    earnedThisMonth,
     monthTrendPct,
     isNewMonthTrend,
     currency,
@@ -295,7 +295,7 @@ export default function HomeScreen() {
               </TouchableOpacity>
             </View>
 
-            {/* 3. Money collected this month */}
+            {/* 3. What the provider earned this month (finished sales, after commission) */}
             <View style={styles.heroCard}>
               <GradientBackground colors={HERO_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
               <View style={styles.heroBars} pointerEvents="none">
@@ -312,12 +312,12 @@ export default function HomeScreen() {
               <View style={styles.heroLeft}>
                 <View style={styles.heroLabelRow}>
                   <Text style={styles.heroLabel} numberOfLines={1}>
-                    Money Collected This Month
+                    You Earn This Month
                   </Text>
                   <Info size={15} color="rgba(248, 250, 252, 0.85)" />
                 </View>
                 <Text style={styles.heroValue} numberOfLines={1} adjustsFontSizeToFit>
-                  {formatMoney(collectedThisMonth, currency)}
+                  {earnedThisMonth === null ? '—' : formatMoney(earnedThisMonth, currency)}
                 </Text>
                 {monthTrendPct !== null && (
                   <View style={styles.heroTrendRow}>
@@ -438,8 +438,15 @@ export default function HomeScreen() {
                       style={styles.row}
                       onPress={() => navigation.navigate(ROUTES.BOOKING_DETAIL, { bookingId: item.booking.id })}
                     >
-                      <View style={[styles.rowIcon, item.confirm ? styles.confirmIconBox : styles.collectIconBox]}>
-                        {item.confirm ? (
+                      <View
+                        style={[
+                          styles.rowIcon,
+                          item.confirm || item.refund ? styles.confirmIconBox : styles.collectIconBox,
+                        ]}
+                      >
+                        {item.refund ? (
+                          <Wallet size={20} color="#4F46E5" />
+                        ) : item.confirm ? (
                           <Calendar size={20} color="#4F46E5" />
                         ) : (
                           <Database size={20} color="#A16207" />
@@ -457,6 +464,10 @@ export default function HomeScreen() {
                         </View>
                       </View>
                       <View style={styles.rowRight}>
+                        {item.refund && <Pill label="Refund Request" colors={PILL.orange} />}
+                        {item.refund && (
+                          <Text style={styles.rowAmount}>{formatMoney(item.due, item.booking.currency)}</Text>
+                        )}
                         {item.confirm && <Pill label="Confirm Request" colors={PILL.orange} />}
                         {item.collect && <Pill label="Collect Payment" colors={PILL.green} />}
                         {item.collect && (

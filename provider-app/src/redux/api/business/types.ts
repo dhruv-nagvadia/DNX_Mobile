@@ -230,6 +230,8 @@ export interface CouponInput {
 export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
 export type PaymentStatus = 'PENDING' | 'PARTIAL' | 'PAID' | 'FAILED' | 'REFUNDED';
 export type PaymentMethod = 'ONLINE' | 'CASH' | 'PARTIAL';
+/** Late-cancel refund request: waiting on the business, approved (refunded) or declined. */
+export type RefundRequestStatus = 'REQUESTED' | 'APPROVED' | 'DECLINED';
 
 export interface BusinessBooking {
   id: string;
@@ -242,6 +244,10 @@ export interface BusinessBooking {
   paymentMethod?: PaymentMethod;
   paymentStatus?: PaymentStatus;
   cancelReason?: string | null;
+  refundRequestStatus?: RefundRequestStatus | null;
+  refundRequestedAt?: string | null;
+  refundDecidedAt?: string | null;
+  refundDeclineReason?: string | null;
   /** When the provider started the service (status IN_PROGRESS). */
   startedAt?: string | null;
   /** Home visit: where the service happens and the travel fee charged. */

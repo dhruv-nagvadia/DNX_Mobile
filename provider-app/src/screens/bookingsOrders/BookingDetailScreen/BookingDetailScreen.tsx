@@ -39,6 +39,7 @@ import { BookingStatus, PaymentMethod } from '@/redux/api/business/types';
 import { Color, Spacing } from '@/utils/Theme';
 import { INK, LINK, PAGE_BG, PILL, PillColors } from '@/utils/modernTheme';
 import { formatMoney } from '@/utils/money';
+import { FREE_CANCEL_HOURS } from '@/utils/refundPolicy';
 import { serviceIcon } from '@/utils/serviceIcon';
 import { paymentBadge } from '@/utils/status';
 
@@ -157,6 +158,9 @@ function paymentPill(b: BookingDetail, due: number): { label: string; colors: Pi
     amountPaidMinor: b.amountPaidMinor,
     currency: b.currency,
   });
+  if (b.refundRequestStatus === 'REQUESTED') {
+    return { label: 'Refund requested', colors: PILL.orange };
+  }
   switch (b.paymentStatus) {
     case 'REFUNDED':
       return { label: badge.label, colors: PILL.lavender };
@@ -284,6 +288,63 @@ function ClosedNote({ booking: b }: { booking: BookingDetail }) {
   );
 }
 
+/**
+ * Late-cancel refund request (customer cancelled < 3 h before the start of a
+ * paid-online booking). Pending → Approve / Decline buttons; decided → result.
+ */
+function RefundPanel({
+  booking: b,
+  busy,
+  onApprove,
+  onDecline,
+}: {
+  booking: BookingDetail;
+  busy: boolean;
+  onApprove: () => void;
+  onDecline: () => void;
+}) {
+  const status = b.refundRequestStatus;
+  if (!status) {
+    return null;
+  }
+  const amount = formatMoney(b.amountPaidMinor ?? 0, b.currency);
+  if (status === 'REQUESTED') {
+    return (
+      <View style={[styles.refundBox, styles.refundBoxPending]}>
+        <View style={styles.refundHead}>
+          <Wallet size={20} color={PILL.orange.fg} strokeWidth={2} />
+          <Text style={styles.refundTitle}>Refund requested · {amount}</Text>
+        </View>
+        <Text style={styles.refundText}>
+          The customer cancelled less than {FREE_CANCEL_HOURS} hours before the start time, so this was not refunded
+          automatically. If you approve, the full {amount} goes back to the customer. If you decline, you keep the
+          payment.
+        </Text>
+        <View style={styles.barRow}>
+          <ActionButton label="Decline" tone="danger" Icon={X} busy={busy} half onPress={onDecline} />
+          <ActionButton label="Approve refund" tone="primary" Icon={Check} busy={busy} half onPress={onApprove} />
+        </View>
+      </View>
+    );
+  }
+  const approved = status === 'APPROVED';
+  return (
+    <View style={[styles.refundBox, styles.closedNoteGrey]}>
+      <View style={styles.refundHead}>
+        <Wallet size={20} color={INK} strokeWidth={2} />
+        <Text style={styles.refundTitle}>{approved ? `Refund approved · ${amount}` : 'Refund declined'}</Text>
+      </View>
+      <Text style={styles.refundText}>
+        {approved
+          ? 'You approved the refund. The money goes back to the customer and does not count in your earnings.'
+          : `You declined the refund, so you keep the payment.${
+              b.refundDeclineReason ? ` Your note: ${b.refundDeclineReason}` : ''
+            }`}
+      </Text>
+    </View>
+  );
+}
+
 type ActivityItem = { key: string; title: string; time?: string; state: 'done' | 'pending' | 'closed' };
 
 function activityItems(b: BookingDetail): ActivityItem[] {
@@ -316,6 +377,19 @@ function activityItems(b: BookingDetail): ActivityItem[] {
       time: stamp(b.settledAt),
       state: 'closed',
     });
+    if (b.refundRequestStatus) {
+      items.push({
+        key: 'refund',
+        title:
+          b.refundRequestStatus === 'REQUESTED'
+            ? 'Customer asked for a refund'
+            : b.refundRequestStatus === 'APPROVED'
+              ? 'Refund approved by you'
+              : 'Refund declined by you',
+        time: stamp(b.refundDecidedAt ?? b.refundRequestedAt),
+        state: b.refundRequestStatus === 'REQUESTED' ? 'pending' : 'done',
+      });
+    }
     return items;
   }
 
@@ -484,6 +558,12 @@ export default function BookingDetailScreen() {
     openCollect,
     closeCollect,
     submitCollect,
+    refundSheet,
+    refundNote,
+    setRefundNote,
+    openRefund,
+    closeRefund,
+    submitRefund,
     goBack,
   } = useBookingDetailScreen();
   const insets = useSafeAreaInsets();
@@ -576,6 +656,12 @@ export default function BookingDetailScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
       >
         {closed ? <ClosedNote booking={b} /> : <Stepper booking={b} />}
+        <RefundPanel
+          booking={b}
+          busy={actionLoading}
+          onApprove={() => openRefund('APPROVE')}
+          onDecline={() => openRefund('DECLINE')}
+        />
 
         {/* Appointment */}
         <View style={styles.card}>
@@ -765,6 +851,27 @@ export default function BookingDetailScreen() {
         loading={actionLoading}
         onConfirm={submitCancel}
         onCancel={closeCancel}
+      />
+      <ActionModal
+        visible={refundSheet === 'APPROVE'}
+        title="Approve this refund?"
+        message={`The full ${formatMoney(b.amountPaidMinor ?? 0, b.currency)} is refunded to the customer and this booking will not count in your earnings.`}
+        confirmLabel="Approve refund"
+        loading={actionLoading}
+        onConfirm={submitRefund}
+        onCancel={closeRefund}
+      />
+      <ActionModal
+        visible={refundSheet === 'DECLINE'}
+        title="Decline this refund?"
+        message="You keep the payment. You can tell the customer why, if you want to."
+        reasonValue={refundNote}
+        onReasonChange={setRefundNote}
+        confirmLabel="Decline refund"
+        confirmTone="danger"
+        loading={actionLoading}
+        onConfirm={submitRefund}
+        onCancel={closeRefund}
       />
       <ActionModal
         visible={showCollect}

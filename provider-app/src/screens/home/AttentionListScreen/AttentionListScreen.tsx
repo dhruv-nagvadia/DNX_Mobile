@@ -3,7 +3,7 @@ import { FlatList, RefreshControl, StatusBar, Text, TouchableOpacity, View } fro
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, CalendarClock, ChevronRight, Coins, TriangleAlert, User } from 'lucide-react-native';
+import { ArrowLeft, CalendarClock, ChevronRight, Coins, TriangleAlert, User, Wallet } from 'lucide-react-native';
 
 import { Pill } from '@/components/Pill';
 import { Color } from '@/utils/Theme';
@@ -60,8 +60,10 @@ export default function AttentionListScreen() {
       activeOpacity={0.8}
       onPress={() => navigation.navigate(ROUTES.BOOKING_DETAIL, { bookingId: item.booking.id })}
     >
-      <View style={[styles.iconCircle, item.confirm ? styles.iconConfirm : styles.iconCollect]}>
-        {item.confirm ? (
+      <View style={[styles.iconCircle, item.confirm || item.refund ? styles.iconConfirm : styles.iconCollect]}>
+        {item.refund ? (
+          <Wallet size={20} color={PILL.orange.fg} />
+        ) : item.confirm ? (
           <CalendarClock size={20} color={PILL.orange.fg} />
         ) : (
           <Coins size={20} color={PILL.green.fg} />
@@ -79,6 +81,9 @@ export default function AttentionListScreen() {
         </View>
         <Text style={styles.when}>{formatWhen(item.booking.startTime)}</Text>
         <View style={styles.pills}>
+          {item.refund && (
+            <Pill label={`Refund request ${formatMoney(item.due, item.booking.currency)}`} colors={PILL.orange} />
+          )}
           {item.confirm && <Pill label="Confirm request" colors={PILL.orange} />}
           {item.collect && (
             <Pill label={`Collect ${formatMoney(item.due, item.booking.currency)}`} colors={PILL.green} />

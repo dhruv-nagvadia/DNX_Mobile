@@ -20,6 +20,7 @@ import { ROUTES } from '@/navigation/routes';
 
 import { BookingDetailNavigationProp, BookingDetailRouteProp } from './types';
 import { bookingServiceIds } from '@/utils/bookingServices';
+import { cancelRefundMode, FREE_CANCEL_HOURS, REFUND_ETA, REFUND_REQUEST_RULE } from '@/utils/refund';
 
 /** Short reference shown for a booking — there's no booking number, so the id's tail. */
 export function bookingRef(id: string): string {
@@ -111,21 +112,30 @@ export function useBookingDetail() {
 
   const onCancel = useCallback(() => {
     if (!booking) {return;}
-    // Cancelling after the appointment's own start time forfeits the
-    // payment, same as a no-show — warn before they confirm, not after.
-    const isPastStart = new Date(booking.startTime).getTime() <= Date.now();
+    // What cancelling does with the money depends on how close the slot is — say so before they
+    // confirm, not after.
+    const mode = cancelRefundMode(booking);
+    const name = booking.provider.businessName;
     const message =
-      isPastStart && booking.amountPaidMinor > 0
-        ? `Your appointment at ${booking.provider.businessName} has already started. Cancelling now won't be refunded — are you sure?`
-        : `Cancel your appointment at ${booking.provider.businessName}?`;
-    Alert.alert('Cancel booking?', message, [
+      mode === 'request'
+        ? `Your appointment at ${name} starts in less than ${FREE_CANCEL_HOURS} hours (or has already started), so cancelling now won't refund you automatically.\n\n${REFUND_REQUEST_RULE}`
+        : mode === 'full'
+          ? `Cancel your appointment at ${name}?\n\nWhat you paid online will be refunded in full to your original payment method. It usually shows in your account within ${REFUND_ETA}.`
+          : `Cancel your appointment at ${name}?`;
+    Alert.alert(mode === 'request' ? 'Cancel and request refund?' : 'Cancel booking?', message, [
       { text: 'Keep it', style: 'cancel' },
       {
-        text: 'Cancel booking',
+        text: mode === 'request' ? 'Cancel & request refund' : 'Cancel booking',
         style: 'destructive',
         onPress: async () => {
           try {
             await cancelBooking({ id: booking.id, providerId: booking.provider.id }).unwrap();
+            if (mode === 'request') {
+              Alert.alert(
+                'Refund requested',
+                `Your booking is cancelled and your refund request has been sent to ${name}. If they approve it you get the full amount back; we'll notify you as soon as they decide.`,
+              );
+            }
           } catch {
             Alert.alert('Could not cancel', 'Please try again.');
           }

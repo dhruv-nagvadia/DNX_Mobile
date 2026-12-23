@@ -54,6 +54,7 @@ import {
 } from './parts';
 import { AMBER, styles } from './styles';
 import { SkeletonSections } from '@/components/Skeleton';
+import { REFUND_ETA } from '@/utils/refund';
 
 /** Per-product rating modal target (the store review is rated inline). */
 type ProductTarget = { productId: string; name: string } | null;
@@ -349,7 +350,7 @@ export default function OrderDetailScreen() {
               order.paymentMethod === 'CASH'
                 ? 'Repeated no-shows may lead to charges or your account being blocked.'
                 : order.paymentStatus === 'REFUNDED'
-                  ? `${formatMoney(order.amountPaidMinor, order.currency)} has been refunded since nothing had been prepared.`
+                  ? `${formatMoney(order.amountPaidMinor, order.currency)} has been refunded since nothing had been prepared. It usually shows in your account within ${REFUND_ETA}.`
                   : (order.refundedMinor ?? 0) > 0
                     ? `${formatMoney(order.refundedMinor ?? 0, order.currency)} will be refunded, but ${formatMoney(order.amountPaidMinor - (order.refundedMinor ?? 0), order.currency)} isn't since those items were already being prepared.`
                     : order.amountPaidMinor > 0

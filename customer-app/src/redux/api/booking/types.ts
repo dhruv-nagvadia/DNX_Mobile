@@ -13,6 +13,8 @@ export interface BookingItem {
   durationMin: number;
 }
 
+export type RefundRequestStatus = 'REQUESTED' | 'APPROVED' | 'DECLINED';
+
 export interface Booking {
   id: string;
   status: BookingStatus;
@@ -26,6 +28,12 @@ export interface Booking {
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   cancelReason: string | null;
+  // Set when the customer cancelled too late for an automatic refund and asked the business for one.
+  refundRequestStatus?: RefundRequestStatus | null;
+  refundRequestedAt?: string | null;
+  refundDecidedAt?: string | null;
+  // The business's note when it declines the request.
+  refundDeclineReason?: string | null;
   serviceAddressLine?: string | null;
   travelFeeMinor?: number;
   provider: {

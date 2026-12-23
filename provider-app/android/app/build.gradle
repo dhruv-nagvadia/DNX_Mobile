@@ -111,6 +111,17 @@ def apiBaseUrl = envFile.exists()
         : ""
 def allowCleartext = apiBaseUrl.startsWith("http://")
 
+/**
+ * Google Maps key for the "pin your business" map. Read from the same .env.<APP_ENV> file as
+ * API_BASE_URL above (GOOGLE_MAPS_API_KEY=...), which is git-ignored, so it is never committed.
+ * Falls back to DNX_GOOGLE_MAPS_API_KEY in ~/.gradle/gradle.properties. Empty is fine for a build:
+ * the map just shows blank until a key is added.
+ */
+def envGoogleMapsKey = envFile.exists()
+        ? (envFile.readLines().find { it.trim().startsWith("GOOGLE_MAPS_API_KEY=") }?.split("=", 2)?.getAt(1)?.trim() ?: "")
+        : ""
+def googleMapsKey = envGoogleMapsKey ?: (project.findProperty("DNX_GOOGLE_MAPS_API_KEY") ?: "").toString().trim()
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -126,7 +137,10 @@ android {
         // Used by src/release/AndroidManifest.xml — see allowCleartext above. Own name because
         // the React Native Gradle plugin forces its `usesCleartextTraffic` placeholder to
         // false for release builds.
-        manifestPlaceholders = [dnxUsesCleartextTraffic: allowCleartext.toString()]
+        manifestPlaceholders = [
+            dnxUsesCleartextTraffic: allowCleartext.toString(),
+            dnxGoogleMapsKey: googleMapsKey,
+        ]
     }
     /**
      * One flavor per environment, so every env gets its own output folder:

@@ -50,10 +50,15 @@ interface ReverseGeocodeResult {
 }
 
 /** Address / city / state / PIN for coordinates, via our backend (Nominatim). */
-export async function reverseGeocode(lat: number, lng: number): Promise<Omit<DeviceLocation, 'lat' | 'lng'>> {
+export async function reverseGeocode(
+  lat: number,
+  lng: number,
+  /** "Pin your business" map: ask for street-level Google data (the backend decides). */
+  precise = false,
+): Promise<Omit<DeviceLocation, 'lat' | 'lng'>> {
   try {
     const res = await networkCall.get<{ data: ReverseGeocodeResult }>(endpoints.geoReverse, {
-      params: { lat, lng },
+      params: { lat, lng, ...(precise ? { precise: 1 } : {}) },
     });
     const { address, city, state, postalCode } = res.data.data;
     return {

@@ -74,6 +74,7 @@ export const endpoints = {
   // Reverse geocoding (our backend proxies Nominatim) — coordinates → address.
   geoReverse: '/geo/reverse',
   geoSearch: '/geo/search',
+  geoPlace: '/geo/place',
   // Auth — provider accounts (PROVIDER); refresh/me are shared/token-based
   sendEmailCode: '/provider/auth/email/send-code',
   verifyEmailCode: '/provider/auth/email/verify-code',
@@ -112,6 +113,8 @@ export const endpoints = {
     `/provider/businesses/${id}/bookings/${bookingId}`,
   myBusinessBookingCollect: (id: string, bookingId: string) =>
     `/provider/businesses/${id}/bookings/${bookingId}/collect`,
+  myBusinessBookingRefund: (id: string, bookingId: string) =>
+    `/provider/businesses/${id}/bookings/${bookingId}/refund`,
 
   // Orders (STORE businesses)
   myOrders: '/provider/orders',

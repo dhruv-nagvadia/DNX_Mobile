@@ -214,6 +214,31 @@ export const styles = StyleSheet.create({
   closedTitleRed: {
     color: PILL.red.fg,
   },
+  refundBox: {
+    gap: ModernSize.gap,
+    padding: ModernSize.cardPad,
+    borderRadius: ModernRadius.card,
+    borderWidth: 1,
+  },
+  refundBoxPending: {
+    backgroundColor: PILL.orange.bg,
+    borderColor: PILL.orange.fg,
+  },
+  refundHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ModernSize.gap,
+  },
+  refundTitle: {
+    fontSize: ModernType.rowTitle,
+    fontWeight: FontWeight.bold,
+    color: INK,
+  },
+  refundText: {
+    fontSize: ModernType.secondary,
+    color: Color.textSecondary,
+    lineHeight: 20,
+  },
   closedReason: {
     marginTop: 2,
     fontSize: ModernType.secondary,

@@ -146,13 +146,6 @@ export default function BusinessEditScreen() {
             />
           </View>
 
-          <View style={styles.addressNote}>
-            <Text style={styles.addressNoteTitle}>Please check your address before continuing.</Text>
-            <Text style={styles.addressNoteText}>
-              This free map may only show the nearby area or city for the spot you pinned, not your exact shop address. Edit the address above so it is complete (shop or building, street, area), and move the pin if it isn’t on your exact location.
-            </Text>
-          </View>
-
           <TouchableOpacity
             style={[styles.saveBtn, saving && styles.saveBtnDisabled]}
             activeOpacity={0.85}

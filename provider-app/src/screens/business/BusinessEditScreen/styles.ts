@@ -72,21 +72,6 @@ export const styles = StyleSheet.create({
     borderRadius: ModernSize.controlRadius,
     paddingHorizontal: Spacing.md - 2,
   },
-  addressNote: {
-    gap: 4,
-    padding: Spacing.md,
-    borderRadius: ModernSize.controlRadius,
-    backgroundColor: PILL.yellow.bg,
-  },
-  addressNoteTitle: {
-    fontSize: ModernType.secondary,
-    fontWeight: FontWeight.bold,
-    color: PILL.yellow.fg,
-  },
-  addressNoteText: {
-    fontSize: ModernType.caption,
-    color: PILL.yellow.fg,
-  },
   locationNote: {
     fontSize: ModernType.caption,
     color: Color.textSecondary,

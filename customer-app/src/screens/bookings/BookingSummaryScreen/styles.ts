@@ -338,6 +338,12 @@ export const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#E6EEFC',
   },
+  infoStripWarn: {
+    alignItems: 'flex-start',
+    borderWidth: 1,
+    borderColor: '#F7E6C8',
+    backgroundColor: '#FFF7EC',
+  },
   infoText: {
     flex: 1,
     fontSize: 13.5,

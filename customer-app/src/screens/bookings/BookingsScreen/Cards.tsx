@@ -67,6 +67,13 @@ function money(minor: number, currency: string | null): string {
 /** Booking payment line: "Paid ₹799", "₹210 due at venue", "Pay at venue". */
 function bookingPay(b: Booking): { text: string; color: string } {
   const pay = paymentSummary(b);
+  // A late cancellation whose refund the business hasn't answered yet, or declined.
+  if (b.refundRequestStatus === 'REQUESTED') {
+    return { text: 'Refund requested', color: '#EA580C' };
+  }
+  if (b.refundRequestStatus === 'DECLINED') {
+    return { text: 'Refund declined', color: '#B91C1C' };
+  }
   if (b.paymentStatus === 'PAID') {
     return { text: `Paid ${money(pay.total, b.currency)}`, color: '#15803D' };
   }
