@@ -88,7 +88,6 @@ function StatTile({
       disabled={!onPress}
       activeOpacity={0.8}
     >
-      <GradientBackground colors={tint.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
       <View style={styles.tileIcon}>
         {React.cloneElement(icon, { size: 20, color: tint.icon })}
       </View>

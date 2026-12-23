@@ -25,10 +25,9 @@ import {
 } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 
-import { GradientBackground } from '@/components/GradientBackground';
 import { Business, BusinessHour, BusinessReview } from '@/redux/api/business/types';
 import { Color } from '@/utils/Theme';
-import { INK, LINK, ModernSize, TINT } from '@/utils/modernTheme';
+import { ACTION, INK, LINK, ModernSize, TINT } from '@/utils/modernTheme';
 import { formatHour, isOpenNow, nextOpening } from '@/utils/openNow';
 
 import { AMBER, styles } from './styles';
@@ -253,9 +252,8 @@ export function ManageTile({
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <GradientBackground colors={tint.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
       <View style={styles.manageIcon}>
-        <Icon size={22} color={tint.icon} strokeWidth={2} />
+        <Icon size={22} color={ACTION} strokeWidth={2} />
       </View>
       {alert && <View style={styles.manageAlertDot} />}
       <Text style={styles.manageLabel} numberOfLines={1}>

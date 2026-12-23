@@ -34,10 +34,9 @@ interface TileProps {
   detail?: string | null;
 }
 
-function SummaryTile({ tint, borderStyle, icon, label, value, detail }: TileProps) {
+function SummaryTile({ borderStyle, icon, label, value, detail }: TileProps) {
   return (
     <View style={[styles.tile, borderStyle]}>
-      <GradientBackground colors={tint.colors} />
       <View style={styles.tileIcon}>{icon}</View>
       <View style={styles.tileText}>
         <Text style={styles.tileLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>

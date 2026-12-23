@@ -33,7 +33,6 @@ import {
 } from 'lucide-react-native';
 
 import { EmptyState } from '@/components/EmptyState';
-import { GradientBackground } from '@/components/GradientBackground';
 import { Pill } from '@/components/Pill';
 import { Measure, Product, StockAdjustment } from '@/redux/api/business/types';
 import { Color, Spacing } from '@/utils/Theme';
@@ -128,7 +127,6 @@ function SummaryTile({
 }) {
   return (
     <View style={[styles.tile, { borderColor: theme.border }]}>
-      <GradientBackground colors={theme.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
       <View style={styles.tileIcon}>{icon}</View>
       <View style={styles.tileText}>
         <Text style={styles.tileLabel} numberOfLines={1}>

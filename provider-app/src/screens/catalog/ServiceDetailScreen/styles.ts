@@ -170,7 +170,8 @@ export const styles = StyleSheet.create({
     paddingVertical: Spacing.md - 2,
     borderRadius: ModernRadius.box,
     borderWidth: 1,
-    overflow: 'hidden',
+    backgroundColor: Color.white,
+    ...CARD_SHADOW,
   },
   tileText: {
     flex: 1,

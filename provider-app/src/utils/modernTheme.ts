@@ -50,12 +50,17 @@ export const PILL = {
 } satisfies Record<string, PillColors>;
 
 /** Pastel tile themes (Manage grid / stat tiles): gradient, border, icon colour. */
+/**
+ * Tile accents. The cards themselves are plain white with a shadow now, so
+ * `colors`/`border` are neutral; only `icon` keeps its accent colour.
+ */
+const TILE_WHITE = ['#FFFFFF', '#FFFFFF'];
 export const TINT = {
-  blue: { colors: ['#EEF4FF', '#DDE8FC'], border: '#D5E2FA', icon: '#2563EB' },
-  lavender: { colors: ['#F4F1FF', '#E7E2FB'], border: '#E0DAF7', icon: '#4F46E5' },
-  peach: { colors: ['#FFF9EE', '#FCEFDA'], border: '#F7E6C8', icon: '#C2410C' },
-  mint: { colors: ['#EEFBF4', '#DDF3E7'], border: '#CDEBDB', icon: '#15803D' },
-  pink: { colors: ['#FFF3F3', '#FCE1E1'], border: '#F8D4D4', icon: '#DC2626' },
+  blue: { colors: TILE_WHITE, border: CARD_BORDER, icon: '#2563EB' },
+  lavender: { colors: TILE_WHITE, border: CARD_BORDER, icon: '#4F46E5' },
+  peach: { colors: TILE_WHITE, border: CARD_BORDER, icon: '#C2410C' },
+  mint: { colors: TILE_WHITE, border: CARD_BORDER, icon: '#15803D' },
+  pink: { colors: TILE_WHITE, border: CARD_BORDER, icon: '#DC2626' },
 };
 
 /**

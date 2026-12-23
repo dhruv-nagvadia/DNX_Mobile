@@ -48,28 +48,24 @@ import { Granularity } from './types';
 import { BALANCE_GRADIENT, styles } from './styles';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'EarningsScreen'>;
-type Tint = (typeof TINT)[keyof typeof TINT];
 
 const SALES_PREVIEW = 2;
 const SALES_EXPANDED = 20;
 const GRANULARITIES: Granularity[] = ['D', 'W', 'M'];
 
 function Tile({
-  tint,
   icon,
   label,
   value,
   hint,
 }: {
-  tint: Tint;
   icon: React.ReactNode;
   label: string;
   value: string;
   hint: React.ReactNode;
 }) {
   return (
-    <View style={[styles.tile, { borderColor: tint.border }]}>
-      <GradientBackground colors={tint.colors} />
+    <View style={styles.tile}>
       <View style={styles.tileIcon}>{icon}</View>
       <View style={styles.tileMain}>
         <Text style={styles.tileLabel} numberOfLines={1}>
@@ -329,7 +325,6 @@ export default function EarningsScreen() {
         <View style={styles.tileGrid}>
           <View style={styles.tileRow}>
             <Tile
-              tint={TINT.blue}
               icon={<ReceiptText size={20} color={TINT.blue.icon} />}
               label="Sales"
               value={formatMoney(summary.grossMinor)}
@@ -340,7 +335,6 @@ export default function EarningsScreen() {
               }
             />
             <Tile
-              tint={TINT.peach}
               icon={<Percent size={20} color={COMMISSION_ORANGE} />}
               label="Commission"
               value={formatMoney(summary.commissionMinor)}
@@ -349,7 +343,6 @@ export default function EarningsScreen() {
           </View>
           <View style={styles.tileRow}>
             <Tile
-              tint={TINT.mint}
               icon={<Wallet size={20} color={TINT.mint.icon} />}
               label="You earn"
               value={formatMoney(summary.netMinor)}
@@ -371,7 +364,6 @@ export default function EarningsScreen() {
               }
             />
             <Tile
-              tint={TINT.lavender}
               icon={<Clock size={20} color={TINT.lavender.icon} />}
               label="Coming up"
               value={formatMoney(upcoming.netMinor)}

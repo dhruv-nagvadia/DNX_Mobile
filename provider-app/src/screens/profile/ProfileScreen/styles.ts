@@ -151,7 +151,6 @@ export const styles = StyleSheet.create({
     paddingVertical: Spacing.sm + 4,
     borderRadius: ModernRadius.card,
     borderWidth: 1,
-    overflow: 'hidden',
     backgroundColor: Color.surface,
     ...CARD_SHADOW,
     minHeight: 76,

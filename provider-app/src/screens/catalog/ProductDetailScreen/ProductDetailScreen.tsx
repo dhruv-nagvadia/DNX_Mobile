@@ -37,7 +37,6 @@ import {
 } from 'lucide-react-native';
 
 import { EmptyState } from '@/components/EmptyState';
-import { GradientBackground } from '@/components/GradientBackground';
 import { Pill } from '@/components/Pill';
 import { Measure, ProductReview, StockAdjustment } from '@/redux/api/business/types';
 import { Color, Spacing } from '@/utils/Theme';
@@ -163,7 +162,6 @@ function StatTile({
 }) {
   return (
     <View style={[styles.tile, { borderColor: theme.border }]}>
-      <GradientBackground colors={theme.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
       {icon}
       <View style={styles.tileText}>
         <Text style={styles.tileLabel} numberOfLines={1}>

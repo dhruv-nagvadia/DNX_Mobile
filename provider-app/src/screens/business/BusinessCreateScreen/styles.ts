@@ -204,7 +204,8 @@ export const styles = StyleSheet.create({
     paddingVertical: Spacing.sm + 4,
     borderRadius: ModernRadius.box + 2,
     borderWidth: 1,
-    overflow: 'hidden',
+    backgroundColor: Color.white,
+    ...CARD_SHADOW,
   },
   tileOn: {
     borderWidth: 2,

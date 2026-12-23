@@ -28,7 +28,6 @@ import {
 
 import { useConfirm } from '@/components/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState';
-import { GradientBackground } from '@/components/GradientBackground';
 import { Service } from '@/redux/api/business/types';
 import { Color } from '@/utils/Theme';
 import { INK, PAGE_BG, PILL, TINT } from '@/utils/modernTheme';
@@ -71,7 +70,6 @@ function SummaryTile({
 }) {
   return (
     <View style={[styles.tile, wide && styles.tileWide, { borderColor: theme.border }]}>
-      <GradientBackground colors={theme.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
       <View style={styles.tileIcon}>{icon}</View>
       <View style={styles.tileText}>{children}</View>
     </View>

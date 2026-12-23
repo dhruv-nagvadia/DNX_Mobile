@@ -143,28 +143,25 @@ function SectionHeader({
 }
 
 function StatTile({
-  theme,
   icon,
   label,
   value,
   onPress,
 }: {
-  theme: (typeof TILE_THEMES)[keyof typeof TILE_THEMES];
   icon: React.ReactNode;
   label: string;
   value: number;
   onPress: () => void;
 }) {
   return (
-    <TouchableOpacity style={[styles.statTile, { borderColor: theme.border }]} onPress={onPress} activeOpacity={0.8}>
-      <GradientBackground colors={theme.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
+    <TouchableOpacity style={styles.statTile} onPress={onPress} activeOpacity={0.8}>
       <View style={styles.statTop}>
         {icon}
         <Text style={styles.statLabel} numberOfLines={2}>
           {label}
         </Text>
       </View>
-      <Text style={[styles.statValue, { color: theme.value }]}>{value}</Text>
+      <Text style={styles.statValue}>{value}</Text>
     </TouchableOpacity>
   );
 }
@@ -345,14 +342,12 @@ export default function HomeScreen() {
             {/* 4. Stat tiles */}
             <View style={styles.statGrid}>
               <StatTile
-                theme={TILE_THEMES.today}
                 icon={<Calendar size={20} color={TILE_THEMES.today.icon} />}
                 label="Today's Bookings"
                 value={todays.length}
                 onPress={() => navigation.navigate(ROUTES.BOOKINGS_ORDERS, { tab: 'bookings' })}
               />
               <StatTile
-                theme={TILE_THEMES.upcoming}
                 icon={<CalendarClock size={20} color={TILE_THEMES.upcoming.icon} />}
                 label="Upcoming"
                 value={upcomingCount}
@@ -361,7 +356,6 @@ export default function HomeScreen() {
               {/* SERVICES-ONLY: Open Orders tile hidden — set PRODUCTS_ENABLED to restore */}
               {PRODUCTS_ENABLED && (
               <StatTile
-                theme={TILE_THEMES.orders}
                 icon={<Package size={20} color={TILE_THEMES.orders.icon} />}
                 label="Open Orders"
                 value={openOrdersCount}
@@ -369,7 +363,6 @@ export default function HomeScreen() {
               />
               )}
               <StatTile
-                theme={TILE_THEMES.action}
                 icon={<CircleAlert size={20} color={TILE_THEMES.action.icon} />}
                 label="Needs Action"
                 value={needsActionCount}

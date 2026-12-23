@@ -19,10 +19,10 @@ export const COLLECT_GREEN = PILL.green.fg;
 const AVATAR_BG = '#EEF1FB';
 const THUMB = 40;
 
-/** Bookings "In progress" tile — mint gradient with a teal icon. */
+/** Bookings "In progress" tile — plain white like the other tiles, with a teal icon. */
 export const TEAL_TINT = {
-  colors: ['#EEFBF8', '#DAF4EE'],
-  border: '#C9ECE3',
+  colors: ['#FFFFFF', '#FFFFFF'],
+  border: CARD_BORDER,
   icon: PILL.teal.fg,
 };
 
@@ -199,7 +199,8 @@ export const styles = StyleSheet.create({
     paddingVertical: ModernSize.gap,
     borderRadius: ModernRadius.box,
     borderWidth: 1,
-    overflow: 'hidden',
+    backgroundColor: Color.white,
+    ...CARD_SHADOW,
     minHeight: 76,
   },
   tileBottom: {

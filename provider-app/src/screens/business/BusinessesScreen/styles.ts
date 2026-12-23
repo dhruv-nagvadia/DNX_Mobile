@@ -125,7 +125,8 @@ export const styles = StyleSheet.create({
     paddingVertical: Spacing.sm + 4,
     borderRadius: ModernRadius.box,
     borderWidth: 1,
-    overflow: 'hidden',
+    backgroundColor: Color.white,
+    ...CARD_SHADOW,
     minHeight: 76,
   },
   tileText: {

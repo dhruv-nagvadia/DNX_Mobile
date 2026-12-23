@@ -20,12 +20,12 @@ const HEADER_AVATAR = 48;
 // Money card — navy → deep navy, left to right.
 export const HERO_GRADIENT = ['#22408F', '#162F6E', '#0E2154'];
 
-/** Per-tile pastel gradient, border, icon and value colours (mockup order). */
+/** Stat tiles are plain white cards with a shadow; only the small icon keeps an accent colour. */
 export const TILE_THEMES = {
-  today: { colors: ['#EEF4FF', '#DDE8FC'], border: '#D5E2FA', icon: '#2563EB', value: '#1E3A8A' },
-  upcoming: { colors: ['#F4F1FF', '#E7E2FB'], border: '#E0DAF7', icon: '#4F46E5', value: '#312E81' },
-  orders: { colors: ['#FFF9EE', '#FCEFDA'], border: '#F7E6C8', icon: '#D97706', value: INK },
-  action: { colors: ['#FFF3F3', '#FCE1E1'], border: '#F8D4D4', icon: '#DC2626', value: '#B91C1C' },
+  today: { icon: '#2563EB' },
+  upcoming: { icon: '#4F46E5' },
+  orders: { icon: '#D97706' },
+  action: { icon: '#DC2626' },
 };
 
 export const styles = StyleSheet.create({
@@ -220,10 +220,12 @@ export const styles = StyleSheet.create({
     minWidth: 0,
     // Grows past this when a label wraps to two lines.
     minHeight: 84,
-    overflow: 'hidden',
     justifyContent: 'space-between',
+    backgroundColor: Color.white,
     borderRadius: CARD_RADIUS,
     borderWidth: 1,
+    borderColor: CARD_BORDER,
+    ...CARD_SHADOW,
     paddingVertical: Spacing.sm + 4,
     paddingHorizontal: Spacing.sm + 2,
     gap: Spacing.xs,

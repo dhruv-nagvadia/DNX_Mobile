@@ -12,7 +12,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, CircleCheck, Clock, Plus, Search, Store, Ticket, Trash2, Users } from 'lucide-react-native';
 
 import { useConfirm } from '@/components/ConfirmDialog';
-import { GradientBackground } from '@/components/GradientBackground';
 import { Coupon } from '@/redux/api/business/types';
 import { CouponFilter } from '@/screens/catalog/CouponsScreen/useCouponsScreen';
 import { Color, Spacing } from '@/utils/Theme';
@@ -47,7 +46,6 @@ function SummaryTile({
 }) {
   return (
     <View style={[styles.tile, { borderColor: theme.border }]}>
-      <GradientBackground colors={theme.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
       <View style={styles.tileIcon}>{icon}</View>
       <View style={styles.tileText}>
         <Text style={styles.tileLabel} numberOfLines={1}>

@@ -34,7 +34,6 @@ import {
 } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 
-import { GradientBackground } from '@/components/GradientBackground';
 import { LocationPickerModal } from '@/components/LocationPickerModal';
 import { Pill } from '@/components/Pill';
 import { Color, Spacing } from '@/utils/Theme';
@@ -374,7 +373,6 @@ export default function BusinessCreateScreen() {
                         accessibilityRole="radio"
                         accessibilityState={{ selected }}
                       >
-                        <GradientBackground colors={tint.colors} />
                         <Icon
                           size={22}
                           color={selected ? BRAND_BLUE : tint.icon}

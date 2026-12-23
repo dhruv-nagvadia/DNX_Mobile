@@ -25,7 +25,6 @@ import {
 import { ActionModal } from '@/components/ActionModal';
 import { AppHeader } from '@/components/AppHeader';
 import { EmptyState } from '@/components/EmptyState';
-import { GradientBackground } from '@/components/GradientBackground';
 import { Color, Spacing } from '@/utils/Theme';
 import { INK, PAGE_BG, TINT } from '@/utils/modernTheme';
 import { formatMoney } from '@/utils/money';
@@ -77,7 +76,6 @@ function SummaryTile({
 }) {
   return (
     <View style={[styles.tile, { borderColor: theme.border }]}>
-      <GradientBackground colors={theme.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
       {/* Title on its own line, full tile width, so it never gets cut. */}
       <Text style={styles.tileLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
         {label}
