@@ -9,9 +9,12 @@ export function formatAmount(base: number, measure: Measure): string {
   return `${fmt(base)} ${base === 1 ? 'pc' : 'pcs'}`;
 }
 
-/** Money in minor units → "₹120" (or "120 USD"). */
+/** Money in minor units → "₹120", or "₹100.67" when there are paise (never rounded to a whole rupee). */
 export function formatMoney(minor: number, currency = 'INR'): string {
-  const amount = (minor / 100).toLocaleString('en-IN');
+  const abs = Math.abs(minor);
+  const whole = Math.floor(abs / 100).toLocaleString('en-IN');
+  const paise = abs % 100;
+  const amount = `${minor < 0 ? '-' : ''}${whole}${paise ? `.${String(paise).padStart(2, '0')}` : ''}`;
   return currency === 'INR' ? `₹${amount}` : `${amount} ${currency}`;
 }
 

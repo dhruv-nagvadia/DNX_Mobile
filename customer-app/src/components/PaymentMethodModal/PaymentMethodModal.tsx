@@ -9,6 +9,7 @@ import { INK } from '@/utils/modernTheme';
 import { PaymentMethod } from '@/redux/api/booking/types';
 
 import { styles } from './styles';
+import { formatMoney } from '@/utils/units';
 
 interface PaymentMethodModalProps {
   visible: boolean;
@@ -41,8 +42,7 @@ interface PaymentMethodModalProps {
 }
 
 function money(minor: number, currency: string): string {
-  const amount = Math.round(minor / 100).toLocaleString('en-IN');
-  return currency === 'INR' || !currency ? `₹${amount}` : `${amount} ${currency}`;
+  return formatMoney(minor, currency || 'INR');
 }
 
 interface OptionProps {

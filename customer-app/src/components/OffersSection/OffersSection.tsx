@@ -13,10 +13,10 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { styles } from './styles';
 import { apiErrorMessage } from '@/utils/apiError';
+import { formatMoney } from '@/utils/units';
 
 function money(minor: number, currency: string): string {
-  const amount = Math.round(minor / 100).toLocaleString('en-IN');
-  return currency === 'INR' || !currency ? `₹${amount}` : `${amount} ${currency}`;
+  return formatMoney(minor, currency || 'INR');
 }
 
 export interface OfferGroup {

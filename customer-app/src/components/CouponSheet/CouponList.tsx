@@ -8,6 +8,7 @@ import { PlatformCoupon, StoreCoupon } from '@/redux/api/order/types';
 
 import { styles } from './styles';
 import { SkeletonRows } from '@/components/Skeleton';
+import { formatMoney } from '@/utils/units';
 
 /** What's being purchased, for scope-aware eligibility (matches the backend). */
 export interface CouponContext {
@@ -32,8 +33,7 @@ interface CouponListProps extends CouponContext {
 }
 
 function money(minor: number, currency: string): string {
-  const amount = Math.round(minor / 100).toLocaleString('en-IN');
-  return currency === 'INR' || !currency ? `₹${amount}` : `${amount} ${currency}`;
+  return formatMoney(minor, currency || 'INR');
 }
 
 export function discountLabel(c: StoreCoupon): string {

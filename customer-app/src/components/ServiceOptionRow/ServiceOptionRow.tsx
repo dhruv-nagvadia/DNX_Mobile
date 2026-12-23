@@ -4,12 +4,12 @@ import { Check } from 'lucide-react-native';
 
 import { Color, FontWeight } from '@/utils/Theme';
 import { INK, PILL } from '@/utils/modernTheme';
+import { formatMoney } from '@/utils/units';
 
 const BLUE = '#1D4ED8';
 
 export function formatPrice(minor: number, currency: string): string {
-  const amount = (minor / 100).toLocaleString('en-IN');
-  return currency === 'INR' ? `₹${amount}` : `${amount} ${currency}`;
+  return formatMoney(minor, currency);
 }
 
 export function formatDuration(min: number): string {

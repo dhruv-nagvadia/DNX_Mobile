@@ -10,6 +10,7 @@ import {
 
 import { CouponList } from './CouponList';
 import { styles } from './styles';
+import { formatMoney } from '@/utils/units';
 
 interface CouponSheetProps {
   visible: boolean;
@@ -24,8 +25,7 @@ interface CouponSheetProps {
 }
 
 function money(minor: number, currency: string): string {
-  const amount = Math.round(minor / 100).toLocaleString('en-IN');
-  return currency === 'INR' || !currency ? `₹${amount}` : `${amount} ${currency}`;
+  return formatMoney(minor, currency || 'INR');
 }
 
 /** Standalone bottom sheet wrapping CouponList (kept for spots outside a payment step). */
