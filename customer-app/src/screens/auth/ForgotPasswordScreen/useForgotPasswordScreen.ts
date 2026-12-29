@@ -51,7 +51,7 @@ export function useForgotPasswordScreen() {
 
     try {
       await requestReset({ email: emailForm.email.trim() }).unwrap();
-      setNotice('If that email is registered, a 6-digit code is on its way — it can take a minute.');
+      setNotice('We sent a 6-digit code to your email — it can take a minute. Check your spam folder too.');
       setStep('reset');
     } catch (err) {
       setServerError(apiErrorMessage(err, 'Could not send the code. Please try again.'));
