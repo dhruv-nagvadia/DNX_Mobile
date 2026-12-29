@@ -23,6 +23,7 @@ import {
   LocalPhoto,
 } from './types';
 import { apiErrorMessage } from '@/utils/apiError';
+import { normalizeMobile } from '@/utils/phone';
 
 const EMPTY: BusinessCreateForm = {
   type: 'SERVICE',
@@ -41,7 +42,8 @@ const EMPTY: BusinessCreateForm = {
   partialPayEnabled: true,
 };
 
-const PHONE_RE = /^[0-9+\-\s()]{8,15}$/;
+/** Indian mobile numbers: 10 digits starting 6-9. The +91 prefix is implicit. */
+const PHONE_RE = /^[6-9]\d{9}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Backend default when no deposit % is set (`provider.depositPercent || 20`). */
@@ -121,7 +123,9 @@ export function useBusinessCreateScreen() {
 
   const onChange = useCallback(
     <K extends keyof BusinessCreateForm>(key: K, value: BusinessCreateForm[K]) => {
-      setForm((prev) => ({ ...prev, [key]: value }));
+      // A pasted "+91 98765 43210" becomes the bare 10-digit mobile number.
+      const next = key === 'phone' ? (normalizeMobile(value as string) as typeof value) : value;
+      setForm((prev) => ({ ...prev, [key]: next }));
       setErrors((prev) => ({ ...prev, [key]: undefined }));
       if (key === 'city' || key === 'state') {
         setAutoFilled((prev) => ({ ...prev, [key]: false }));
@@ -268,7 +272,7 @@ export function useBusinessCreateScreen() {
         if (!form.phone.trim()) {
           next.phone = 'Business phone is required';
         } else if (!PHONE_RE.test(form.phone.trim())) {
-          next.phone = 'Enter a valid phone number';
+          next.phone = 'Enter a valid 10-digit Indian mobile number starting with 6-9.';
         }
         if (form.email.trim() && !EMAIL_RE.test(form.email.trim())) {
           next.email = 'Enter a valid email';

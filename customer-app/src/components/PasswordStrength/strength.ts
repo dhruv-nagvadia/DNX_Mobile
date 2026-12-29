@@ -20,7 +20,7 @@ export function getPasswordStrength(value: string): PasswordStrength {
   if (value.length >= 12) {
     points += 1;
   }
-  if (/[a-z]/.test(value) && /[A-Z]/.test(value)) {
+  if (/[A-Z]/.test(value)) {
     points += 1;
   }
   if (/\d/.test(value)) {

@@ -13,6 +13,7 @@ import DEBUG_LOGGER, { ERROR } from '@/utils/DebugLogger';
 import { RegisterErrors, RegisterForm, RegisterScreenNavigationProp } from './types';
 import { validateRegister } from './validation';
 import { apiErrorMessage, retryOnce } from '@/utils/apiError';
+import { normalizeMobile } from '@/utils/phone';
 import { useEmailVerification } from '@/hooks/useEmailVerification';
 
 const FILE = 'useRegisterScreen';
@@ -35,7 +36,9 @@ export function useRegisterScreen() {
   const [serverError, setServerError] = useState<string | null>(null);
 
   const onChange = useCallback((key: keyof RegisterForm, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    // A pasted "+91 98765 43210" becomes the bare 10-digit number.
+    const next = key === 'phone' ? normalizeMobile(value) : value;
+    setForm((prev) => ({ ...prev, [key]: next }));
     setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
   }, []);
 

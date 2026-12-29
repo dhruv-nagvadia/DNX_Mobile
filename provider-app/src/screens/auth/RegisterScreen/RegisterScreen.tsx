@@ -1,6 +1,8 @@
 import React, { useRef } from 'react';
-import { Text, TextInput } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Lock, Mail, Phone, User } from 'lucide-react-native';
+
+import { PasswordStrength } from '@/components/PasswordStrength';
 
 import {
   AuthBanner,
@@ -14,6 +16,10 @@ import {
 } from '../shared';
 
 import { useRegisterScreen } from './useRegisterScreen';
+import { isValidEmail, MAX_NAME_LENGTH } from './validation';
+
+// PasswordStrength carries its own bottom margin; pull it up under the field.
+const localStyles = StyleSheet.create({ strength: { marginTop: 8 } });
 
 /** JSX only — all logic comes from useRegisterScreen. */
 export default function RegisterScreen() {
@@ -68,6 +74,13 @@ export default function RegisterScreen() {
         autoCapitalize="words"
         autoComplete="name"
         textContentType="name"
+        maxLength={MAX_NAME_LENGTH}
+        // Typing stops silently at the limit, so say why.
+        helper={
+          form.fullName.length >= MAX_NAME_LENGTH
+            ? `Maximum ${MAX_NAME_LENGTH} characters reached — please shorten your name.`
+            : undefined
+        }
         returnKeyType="next"
         onSubmitEditing={() => emailRef.current?.focus()}
         value={form.fullName}
@@ -98,8 +111,10 @@ export default function RegisterScreen() {
           onPress: onVerifyEmail,
           done: emailVerified,
           loading: emailSending,
-          disabled: !form.email.trim() || isLoading,
+          // Only a real-looking address can be verified.
+          disabled: !isValidEmail(form.email) || isLoading,
         }}
+        helper={emailVerified ? undefined : 'Verify your email before creating your account.'}
         editable={!isLoading}
       />
 
@@ -152,6 +167,9 @@ export default function RegisterScreen() {
         error={errors.password}
         editable={!isLoading}
       />
+      <View style={localStyles.strength}>
+        <PasswordStrength value={form.password} />
+      </View>
 
       <AuthSubmitButton label="Create account" onPress={onSubmit} loading={isLoading} />
     </AuthScreenShell>

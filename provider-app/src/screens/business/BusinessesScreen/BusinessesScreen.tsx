@@ -108,7 +108,10 @@ function BusinessCard({
   const status = b.isBlocked
     ? { label: 'Blocked', colors: PILL.red, Icon: Ban }
     : b.approvalStatus === 'APPROVED'
-      ? { label: 'Approved', colors: PILL.green, Icon: Check }
+      ? hoursMissing
+        ? // Approved, but customers can't see it until at least one open day is set.
+          { label: 'Hidden · set hours', colors: PILL.orange, Icon: Clock }
+        : { label: 'Approved', colors: PILL.green, Icon: Check }
       : b.approvalStatus === 'REJECTED'
         ? { label: 'Needs changes', colors: PILL.red, Icon: RotateCcw }
         : { label: 'Waiting for review', colors: PILL.orange, Icon: Clock };

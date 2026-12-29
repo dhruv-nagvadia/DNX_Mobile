@@ -11,6 +11,7 @@ import { StorageKeys } from '@/utils/Constants';
 import { ROUTES } from '@/navigation/routes';
 import DEBUG_LOGGER, { ERROR } from '@/utils/DebugLogger';
 import { apiErrorMessage, retryOnce } from '@/utils/apiError';
+import { normalizeMobile } from '@/utils/phone';
 import { lookupByPincode } from '@/utils/locationApi';
 import { useEmailVerification } from '@/hooks/useEmailVerification';
 
@@ -52,7 +53,7 @@ export function useRegisterScreen() {
   const onChange = useCallback((key: keyof RegisterForm, value: string) => {
     // Phone and PIN are digits-only and capped in length, so they can't drift out of shape.
     let next = value;
-    if (key === 'phone') next = value.replace(/\D/g, '').slice(0, 10);
+    if (key === 'phone') next = normalizeMobile(value);
     else if (key === 'pincode') next = value.replace(/\D/g, '').slice(0, 6);
     setForm((prev) => ({ ...prev, [key]: next }));
     // Clear a field's error the moment the user starts correcting it.

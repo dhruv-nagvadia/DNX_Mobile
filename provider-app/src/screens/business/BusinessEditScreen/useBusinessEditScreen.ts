@@ -6,6 +6,7 @@ import { useGetMyBusinessQuery, useUpdateBusinessMutation } from '@/redux/api/bu
 
 import { BusinessEditForm, BusinessEditNavigationProp, BusinessEditRouteProp } from './types';
 import { apiErrorMessage } from '@/utils/apiError';
+import { normalizeMobile } from '@/utils/phone';
 
 const EMPTY: BusinessEditForm = {
   businessName: '',
@@ -36,7 +37,7 @@ export function useBusinessEditScreen() {
   const [error, setError] = useState<string | null>(null);
   // Messages shown right under the field that needs fixing.
   const [fieldErrors, setFieldErrors] = useState<
-    Partial<Record<'location' | 'addressLine' | 'city' | 'state' | 'postalCode', string>>
+    Partial<Record<'phone' | 'location' | 'addressLine' | 'city' | 'state' | 'postalCode', string>>
   >({});
 
   // The map picker. `picked` is set only when the owner chooses a new spot — an untouched save leaves the
@@ -81,7 +82,9 @@ export function useBusinessEditScreen() {
   }, [business]);
 
   const onChange = useCallback((key: keyof BusinessEditForm, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    // A pasted "+91 98765 43210" becomes the bare 10-digit mobile number.
+    const next = key === 'phone' ? normalizeMobile(value) : value;
+    setForm((prev) => ({ ...prev, [key]: next }));
     setFieldErrors((prev) => (prev[key as keyof typeof prev] ? { ...prev, [key]: undefined } : prev));
   }, []);
 
@@ -90,12 +93,11 @@ export function useBusinessEditScreen() {
     if (!form.businessName.trim()) {
       return setError('Business name is required');
     }
-    if (!form.phone.trim()) {
-      return setError('Phone is required');
-    }
-
     // Location is required: customers find the business, and get directions, from this pin.
     const missing: typeof fieldErrors = {};
+    if (!form.phone.trim()) missing.phone = 'Phone is required';
+    else if (!/^[6-9]\d{9}$/.test(form.phone.trim()))
+      missing.phone = 'Enter a valid 10-digit Indian mobile number starting with 6-9.';
     if (!pinCoords) {
       missing.location =
         'Set your exact location first: tap “Pin location on map”, then use your current location if you are at your business, or search for the place.';

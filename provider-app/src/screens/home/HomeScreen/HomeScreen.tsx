@@ -178,6 +178,7 @@ export default function HomeScreen() {
   const {
     currentUser,
     hasBusinesses,
+    businesses,
     isLoading,
     refreshing,
     refresh,
@@ -309,7 +310,7 @@ export default function HomeScreen() {
               <View style={styles.heroLeft}>
                 <View style={styles.heroLabelRow}>
                   <Text style={styles.heroLabel} numberOfLines={1}>
-                    You Earn This Month
+                    Earnings This Month
                   </Text>
                   <Info size={15} color="rgba(248, 250, 252, 0.85)" />
                 </View>
@@ -365,7 +366,8 @@ export default function HomeScreen() {
               <StatTile
                 icon={<CircleAlert size={20} color={TILE_THEMES.action.icon} />}
                 label="Needs Action"
-                value={needsActionCount}
+                // SERVICES-ONLY: store orders are off, so only count what the Attention list shows.
+                value={PRODUCTS_ENABLED ? needsActionCount : attention.length}
                 onPress={() => navigation.navigate(ROUTES.ATTENTION_LIST)}
               />
             </View>
@@ -379,7 +381,24 @@ export default function HomeScreen() {
                 onViewAll={todays.length > 0 ? () => navigation.navigate(ROUTES.TODAYS_SCHEDULE) : undefined}
               />
               {todays.length === 0 ? (
-                <Text style={styles.emptyText}>No bookings today.</Text>
+                <View>
+                  <Text style={styles.emptyText}>No bookings today.</Text>
+                  <Text style={styles.emptyHint}>
+                    An offer is a good way to bring in your first bookings.
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.emptyCta}
+                    onPress={() =>
+                      // Offers live inside a business: jump straight in with one, else pick one.
+                      businesses.length === 1
+                        ? navigation.navigate(ROUTES.COUPONS, { businessId: businesses[0].id })
+                        : navigation.navigate(ROUTES.BUSINESSES)
+                    }
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.ctaLink}>Create an offer →</Text>
+                  </TouchableOpacity>
+                </View>
               ) : (
                 visibleTodays.map((b, i) => {
                   const [time, meridiem] = splitTime(b.startTime);

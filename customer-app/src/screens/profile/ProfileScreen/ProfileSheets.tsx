@@ -229,7 +229,6 @@ export function EditProfileSheet({ p }: { p: ProfileState }) {
               placeholder="9876543210"
               placeholderTextColor={Color.placeholder}
               keyboardType="number-pad"
-              maxLength={10}
               textContentType="telephoneNumber"
               accessibilityLabel="Phone number"
             />

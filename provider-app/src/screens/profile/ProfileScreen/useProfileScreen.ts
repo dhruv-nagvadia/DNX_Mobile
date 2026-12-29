@@ -28,6 +28,7 @@ import { ROUTES, RootStackParamList } from '@/navigation/routes';
 
 import { PasswordForm, ProfileForm } from './types';
 import { apiErrorMessage } from '@/utils/apiError';
+import { normalizeMobile } from '@/utils/phone';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -120,7 +121,9 @@ export function useProfileScreen() {
   }, []);
 
   const onChange = useCallback((key: keyof ProfileForm, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    // A pasted "+91 98765 43210" becomes the bare 10-digit number.
+    const next = key === 'phone' ? normalizeMobile(value) : value;
+    setForm((prev) => ({ ...prev, [key]: next }));
   }, []);
 
   const save = useCallback(async () => {

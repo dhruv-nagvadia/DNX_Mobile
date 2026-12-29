@@ -20,6 +20,7 @@ import { clearTokenCache } from '@/api/apiConfigs';
 import { StorageKeys } from '@/utils/Constants';
 import { ROUTES } from '@/navigation/routes';
 import { lookupByPincode } from '@/utils/locationApi';
+import { normalizeMobile } from '@/utils/phone';
 import { unregisterPushToken } from '@/utils/push';
 
 import { ProfileScreenNavigationProp } from './types';
@@ -132,7 +133,7 @@ export function useProfileScreen() {
   const onField = useCallback(
     (key: 'fullName' | 'email' | 'phone' | 'pincode', value: string) => {
       let next = value;
-      if (key === 'phone') {next = value.replace(/\D/g, '').slice(0, 10);}
+      if (key === 'phone') {next = normalizeMobile(value);}
       else if (key === 'pincode') {next = value.replace(/\D/g, '').slice(0, 6);}
       setForm((p) => ({ ...p, [key]: next }));
     },

@@ -73,7 +73,7 @@ export function useHomeScreen() {
   const ordersData = ordersQuery.data;
   const businessesData = businesses.data;
 
-  // "You earn this month" comes from the same Earnings ledger as the Earnings screen, so the two
+  // "Earnings this month" comes from the same Earnings ledger as the Earnings screen, so the two
   // always agree: only finished sales, counted on the day they finished, after Saral's commission and
   // the online payment fee, in exact paise. The same stretch of last month drives the trend line.
   const monthRange = useMemo(() => periodRange('month'), []);

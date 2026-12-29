@@ -299,6 +299,16 @@ export const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md,
   },
+  emptyHint: {
+    fontSize: ModernType.body,
+    color: Color.placeholder,
+    paddingHorizontal: Spacing.md,
+    marginTop: -Spacing.sm,
+  },
+  emptyCta: {
+    paddingHorizontal: Spacing.md,
+    paddingBottom: Spacing.md,
+  },
 
   // ── Rows ────────────────────────────────────────────────────────────────
   row: {

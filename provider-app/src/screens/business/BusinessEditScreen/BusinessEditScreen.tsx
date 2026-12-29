@@ -73,6 +73,7 @@ export default function BusinessEditScreen() {
               keyboardType="phone-pad"
               value={form.phone}
               onChangeText={(v) => onChange('phone', v)}
+              error={fieldErrors.phone}
             />
             <FormField
               label="Email"

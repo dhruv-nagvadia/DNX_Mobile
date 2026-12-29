@@ -126,7 +126,7 @@ export function AuthField({
             onPress={() => setHidden((v) => !v)}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+            accessibilityLabel={`${hidden ? 'Show' : 'Hide'} ${label.toLowerCase()}`}
           >
             <ToggleIcon size={ModernSize.icon} color={FIELD_ICON} strokeWidth={1.8} />
           </Pressable>
